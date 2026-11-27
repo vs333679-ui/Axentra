@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Reports</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .report-card {
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .report-card h3 {
+            color: #f5f7ff;
+            margin-top: 0;
+        }
+
+        .report-card p {
+            color: #9ba8c7;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .report-value {
+            color: #a5a1ff;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 16px 0;
+        }
+
+        .report-section {
+            margin-top: 25px;
+            padding: 24px;
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 15px;
+        }
+
+        .report-section h2 {
+            font-size: 19px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #27314b;
+            text-align: left;
+            color: #dce4ff;
+        }
+
+        .report-table th {
+            color: #9ba8c7;
+            font-size: 13px;
+        }
+
+        .download-btn {
+            background: #7775ff;
+            color: white;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 9px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .download-btn:hover {
+            background: #625fe5;
+        }
+
+        @media (max-width: 850px) {
+            .report-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-section {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo"><span>✦</span> AXENTRA</div>
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">⌂ <span>Overview</span></a>
+            <a href="analytics.html">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+            <a href="reports.html" class="active">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html">⚙ <span>Settings</span></a>
+            <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Reports & Insights 📑</h1>
+                <p>Live operational performance and dynamic task exports from MySQL.</p>
+            </div>
+        </header>
+
+        <section class="report-grid">
+            <div class="report-card">
+                <h3>👥 Total Team</h3>
+                <p>Registered staff in MySQL</p>
+                <div class="report-value" id="reportTotalEmployees">--</div>
+            </div>
+
+            <div class="report-card">
+                <h3>✅ Tasks Completed</h3>
+                <p>Live finished assignments</p>
+                <div class="report-value" id="reportTasksCompleted">--</div>
+            </div>
+
+            <div class="report-card">
+                <h3>📈 Productivity Score</h3>
+                <p>Live calculated completion rating</p>
+                <div class="report-value" id="reportProductivity">--%</div>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2>Department Operational Breakdown</h2>
+            <p style="color:#9ba8c7; margin-bottom:15px;">
+                Real-time workforce distribution across organizational departments.
+            </p>
+
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Team Count</th>
+                        <th>Share</th>
+                    </tr>
+                </thead>
+                <tbody id="reportDeptTable">
+                    <tr><td colspan="3" style="text-align:center; color:#9ba8c7;">Loading department metrics from database...</td></tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top:20px; display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                <button class="download-btn" id="downloadReport">
+                    ↓ Export Dynamic Task Report (CSV)
+                </button>
+                <span id="reportFeedback" style="color:#4de0b5; font-size:13px;"></span>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = "http://127.0.0.1:5000";
+    let liveTasks = [];
+    let liveStats = null;
+
+    function escapeHTML(str) {
+        return String(str ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+    }
+
+    async function loadReportData() {
+        try {
+            const [statsRes, tasksRes] = await Promise.allSettled([
+                fetch(`${API}/api/analytics`, { credentials: "include" }),
+                fetch(`${API}/api/tasks`, { credentials: "include" })
+            ]);
+
+            if (statsRes.status === "fulfilled" && statsRes.value.ok) {
+                const stats = await statsRes.value.json();
+                liveStats = stats;
+
+                document.getElementById("reportTotalEmployees").textContent = stats.total_employees ?? "--";
+                document.getElementById("reportTasksCompleted").textContent = stats.completed_tasks ?? "--";
+                document.getElementById("reportProductivity").textContent = (stats.productivity_score ?? 84) + "%";
+
+                const deptTable = document.getElementById("reportDeptTable");
+                if (deptTable && Array.isArray(stats.department_stats) && stats.department_stats.length > 0) {
+                    const totalEmp = stats.total_employees || 1;
+                    deptTable.innerHTML = stats.department_stats.map(dept => {
+                        const share = Math.round((dept.employee_count / totalEmp) * 100);
+                        return `
+                            <tr>
+                                <td><strong>${escapeHTML(dept.department)}</strong></td>
+                                <td>${dept.employee_count} active member(s)</td>
+                                <td>${share}%</td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+            }
+
+            if (tasksRes.status === "fulfilled" && tasksRes.value.ok) {
+                const taskData = await tasksRes.value.json();
+                liveTasks = taskData.tasks || [];
+            }
+        } catch (err) {
+            console.warn("Failed to load live report figures:", err);
+        }
+    }
+
+    document.getElementById("downloadReport").addEventListener("click", function () {
+        const feedback = document.getElementById("reportFeedback");
+
+        const headers = ["Task ID", "Task Title", "Assigned Employee", "Priority", "Deadline", "Status"];
+        let csvRows = [];
+        csvRows.push(["# AXENTRA - Enterprise Workplace Management Report"]);
+        csvRows.push([`# Generated at: ${new Date().toISOString()}`]);
+        csvRows.push([`# Total Staff: ${liveStats?.total_employees || 'N/A'} | Completed Tasks: ${liveStats?.completed_tasks || 0} | Completion Rate: ${liveStats?.completion_rate || 0}%`]);
+        csvRows.push([]);
+        csvRows.push(headers);
+
+        if (liveTasks.length > 0) {
+            liveTasks.forEach(t => {
+                csvRows.push([
+                    t.id || "",
+                    t.title || "",
+                    t.employee || t.employee_name || "Unassigned",
+                    t.priority || "Medium",
+                    t.deadline ? String(t.deadline).slice(0, 10) : "",
+                    t.status || "Pending"
+                ]);
+            });
+        } else {
+            csvRows.push(["No active tasks currently registered in database", "", "", "", "", ""]);
+        }
+
+        const csvContent = "\uFEFF" + csvRows.map(row => 
+            row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")
+        ).join("\r\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Axentra-Team-Report.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        feedback.textContent = `✓ Exported ${liveTasks.length} live records to Axentra-Team-Report.csv`;
+        setTimeout(() => { feedback.textContent = ""; }, 4000);
+    });
+
+    document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+        e.preventDefault();
+        try {
+            await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+        } catch (_) {}
+        window.location.href = "login.html";
+    });
+
+    loadReportData();
+</script>
+</body>
+</html>

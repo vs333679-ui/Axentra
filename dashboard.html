@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Admin Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <span>✦</span> AXENTRA
+        </div>
+
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html" class="active">⌂ <span>Overview</span></a>
+            <a href="analytics.html">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html">⚙ <span>Settings</span></a>
+            <a href="login.html" id="adminLogoutLink">↪ <span>Logout</span></a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Admin Dashboard 👋</h1>
+<p>Monitor your company, manage employees, and track productivity.</p>
+            </div>
+
+            <div class="top-actions" style="position:relative;">
+                <button class="notification" id="adminNotifBtn" style="position:relative; cursor:pointer;">
+                    ♢
+                    <span class="notif-badge" id="adminNotifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#ef4444; color:white; font-size:10px; font-weight:bold; border-radius:10px; padding:2px 6px; line-height:1;">0</span>
+                </button>
+
+                <div id="adminNotifDropdown" class="notif-dropdown" style="display:none; position:absolute; right:0; top:50px; width:340px; background:#0f172a; border:1px solid #1e293b; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.6); z-index:100; padding:15px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:10px;">
+                        <strong style="color:#f8fafc; font-size:14px;">Notifications</strong>
+                        <button id="adminMarkAllRead" style="background:transparent; border:none; color:#6366f1; font-size:12px; cursor:pointer;">Mark all read</button>
+                    </div>
+                    <div id="adminNotifList" style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+                        <p style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">No new notifications</p>
+                    </div>
+                </div>
+
+                <div class="profile">
+                    <div class="profile-img">VS</div>
+                    <div>
+                        <strong>Vaishali Singh</strong>
+                        <small>Admin</small>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- STATS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">♙</div>
+                <div>
+                    <p>Total Employees</p>
+                    <h2 id="adminTotalEmployees">--</h2>
+                    <span class="positive">↑ Active</span>
+                    <small> in MySQL</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon cyan">✓</div>
+                <div>
+                    <p>Total Tasks</p>
+                    <h2 id="adminActiveTasks">--</h2>
+                    <span class="positive">Live tracking</span>
+                    <small> assigned</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">◴</div>
+                <div>
+                    <p>Pending / Open</p>
+                    <h2 id="adminPendingTasks">--</h2>
+                    <span class="warning">Open tasks</span>
+                    <small> in progress</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">★</div>
+                <div>
+                    <p>Completion Rate</p>
+                    <h2 id="adminPerformance">--%</h2>
+                    <span class="positive" id="adminCompletedCount">↑ Live</span>
+                    <small> completed</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS AREA -->
+        <section class="dashboard-grid">
+
+            <div class="card analytics-card">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>Workload Analytics</h3>
+                        <p>Team workload over the past week</p>
+                    </div>
+
+                    <select>
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                    </select>
+                </div>
+
+                <div class="chart">
+
+                    <div class="chart-y">
+                        <span>100%</span>
+                        <span>75%</span>
+                        <span>50%</span>
+                        <span>25%</span>
+                        <span>0%</span>
+                    </div>
+
+                    <div class="bars">
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:55%"></div>
+                            <span>Mon</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:68%"></div>
+                            <span>Tue</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:62%"></div>
+                            <span>Wed</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:78%"></div>
+                            <span>Thu</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:72%"></div>
+                            <span>Fri</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:45%"></div>
+                            <span>Sat</span>
+                        </div>
+
+                        <div class="bar-box">
+                            <div class="bar" style="height:35%"></div>
+                            <span>Sun</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI INSIGHTS -->
+            <div class="card insight-card">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>✦ AI Insights</h3>
+                        <p>Smart recommendations</p>
+                    </div>
+
+                    <span class="ai-badge">AI</span>
+                </div>
+
+                <div class="insight">
+
+                    <div class="insight-icon">⚠</div>
+
+                    <div>
+                        <strong>High workload detected</strong>
+                        <p>Team A is currently at 89% workload.</p>
+                    </div>
+
+                </div>
+
+                <div class="insight">
+
+                    <div class="insight-icon blue">↗</div>
+
+                    <div>
+                        <strong>Performance improving</strong>
+                        <p>Overall team performance increased by 6.1%.</p>
+                    </div>
+
+                </div>
+
+                <div class="insight">
+
+                    <div class="insight-icon green">✓</div>
+
+                    <div>
+                        <strong>Tasks on track</strong>
+                        <p>92% of current tasks are progressing normally.</p>
+                    </div>
+
+                </div>
+
+                <button class="view-btn" onclick="window.location.href='ai-assistant.html'">
+                    View All Insights →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM SECTION -->
+        <section class="bottom-grid">
+
+            <!-- TEAM WORKLOAD -->
+            <div class="card">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>Team Workload</h3>
+                        <p>Current workload by team</p>
+                    </div>
+
+                    <button class="text-btn" onclick="window.location.href='analytics.html'">View All →</button>
+                </div>
+
+                <div class="team">
+
+                    <div class="team-info">
+                        <div class="team-avatar">D</div>
+                        <div>
+                            <strong>Development</strong>
+                            <small>12 members</small>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress">
+                            <span style="width:82%"></span>
+                        </div>
+                        <strong>82%</strong>
+                    </div>
+
+                </div>
+
+                <div class="team">
+
+                    <div class="team-info">
+                        <div class="team-avatar">M</div>
+                        <div>
+                            <strong>Marketing</strong>
+                            <small>8 members</small>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress">
+                            <span style="width:64%"></span>
+                        </div>
+                        <strong>64%</strong>
+                    </div>
+
+                </div>
+
+                <div class="team">
+
+                    <div class="team-info">
+                        <div class="team-avatar">S</div>
+                        <div>
+                            <strong>Sales</strong>
+                            <small>15 members</small>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress">
+                            <span style="width:73%"></span>
+                        </div>
+                        <strong>73%</strong>
+                    </div>
+
+                </div>
+
+                <div class="team">
+
+                    <div class="team-info">
+                        <div class="team-avatar">H</div>
+                        <div>
+                            <strong>HR</strong>
+                            <small>5 members</small>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress">
+                            <span style="width:48%"></span>
+                        </div>
+                        <strong>48%</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT ACTIVITY -->
+            <div class="card">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>Recent Activity</h3>
+                        <p>Latest workspace updates</p>
+                    </div>
+
+                    <button class="text-btn" onclick="window.location.href='reports.html'">View All →</button>
+                </div>
+
+                <div id="adminRecentActivityList">
+                    <div class="activity">
+                        <div class="activity-dot purple-dot"></div>
+                        <div>
+                            <strong>Workspace online</strong>
+                            <p>AXENTRA workspace synchronization initialized.</p>
+                            <small>Live</small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="dashboard.js"></script>
+</body>
+</html>

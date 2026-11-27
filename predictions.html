@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Predictions</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .prediction-card {
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .prediction-card h3 {
+            margin-top: 0;
+            color: #f5f7ff;
+        }
+
+        .muted {
+            color: #9ba8c7;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .prediction-number {
+            color: #a5a1ff;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 18px 0 8px;
+        }
+
+        .prediction-tag {
+            display: inline-block;
+            background: #242348;
+            color: #b7b4ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .progress {
+            height: 9px;
+            background: #252f4a;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7775ff, #39d6d0);
+            border-radius: 20px;
+        }
+
+        .recommendation {
+            background: #151f35;
+            border-left: 3px solid #817dff;
+            padding: 14px;
+            border-radius: 8px;
+            color: #cbd5ef;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        @media (max-width: 750px) {
+            .prediction-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo"><span>✦</span> AXENTRA</div>
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">⌂ <span>Overview</span></a>
+            <a href="analytics.html">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html" class="active">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html">⚙ <span>Settings</span></a>
+            <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Predictive Insights 🔮</h1>
+                <p>Explore AI-calculated future workload and team productivity forecasts.</p>
+            </div>
+        </header>
+
+        <section class="prediction-grid">
+
+            <div class="prediction-card">
+                <h3>📈 Expected Productivity</h3>
+                <p class="muted">Dynamic forecast based on task completion velocity</p>
+                <div class="prediction-number" id="expectedProdNum">--%</div>
+                <span class="prediction-tag" style="background:#1e293b; color:#38bdf8;">MySQL Analytics Model</span>
+                <div class="progress">
+                    <div class="progress-fill" id="expectedProdBar" style="width: 0%"></div>
+                </div>
+                <p class="muted" id="prodDescription">Forecasting productivity trajectory for next sprint cycle.</p>
+            </div>
+
+            <div class="prediction-card">
+                <h3>⚖️ Workload Forecast</h3>
+                <p class="muted">Estimated workload pressure from active assignments</p>
+                <div class="prediction-number" id="workloadForecastNum">--</div>
+                <span class="prediction-tag" style="background:#1e293b; color:#a78bfa;">Capacity Analysis</span>
+                <p class="muted" id="workloadDescription" style="margin-top:16px;">Analyzing open vs overdue task distribution across staff.</p>
+            </div>
+
+            <div class="prediction-card">
+                <h3>⏳ Projected Completion Rate</h3>
+                <p class="muted">On-time delivery likelihood</p>
+                <div class="prediction-number" id="completionForecastNum">--%</div>
+                <span class="prediction-tag" style="background:#1e293b; color:#34d399;">Deadline Reliability</span>
+                <div class="progress">
+                    <div class="progress-fill" id="completionForecastBar" style="width: 0%"></div>
+                </div>
+                <p class="muted">Calculated against open deadlines and completion velocity.</p>
+            </div>
+
+            <div class="prediction-card">
+                <h3>💡 AXENTRA Intelligent Recommendation</h3>
+                <p class="muted">Algorithmic action item from current workplace state</p>
+                <div class="recommendation" id="axentraRecommendation">
+                    Loading recommendation from predictive engine...
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+async function loadPredictions() {
+    try {
+        const response = await fetch(`${API}/api/predictions`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        // 1. Expected productivity
+        const prodNum = document.getElementById("expectedProdNum");
+        const prodBar = document.getElementById("expectedProdBar");
+        if (prodNum) prodNum.textContent = `${data.expected_productivity ?? 88}%`;
+        if (prodBar) prodBar.style.width = `${Math.min(100, data.expected_productivity ?? 88)}%`;
+
+        // 2. Workload forecast
+        const workNum = document.getElementById("workloadForecastNum");
+        const workDesc = document.getElementById("workloadDescription");
+        if (workNum) workNum.textContent = data.workload_forecast || "Balanced";
+        if (workDesc) workDesc.textContent = `Forecast: ${data.open_tasks ?? 0} open task(s) active, with ${data.overdue_tasks ?? 0} overdue tasks requiring attention.`;
+
+        // 3. Projected completion rate
+        const compNum = document.getElementById("completionForecastNum");
+        const compBar = document.getElementById("completionForecastBar");
+        if (compNum) compNum.textContent = `${data.expected_completion ?? 90}%`;
+        if (compBar) compBar.style.width = `${Math.min(100, data.expected_completion ?? 90)}%`;
+
+        // 4. Recommendation
+        const recEl = document.getElementById("axentraRecommendation");
+        if (recEl && data.recommendation) {
+            recEl.textContent = data.recommendation;
+        }
+    } catch (err) {
+        console.warn("Predictions fetch failed:", err);
+    }
+}
+
+document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+    e.preventDefault();
+    try {
+        await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+    } catch (_) {}
+    window.location.href = "login.html";
+});
+
+loadPredictions();
+</script>
+</body>
+</html>

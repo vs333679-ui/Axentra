@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AXENTRA | Login</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="login-page">
+
+        <!-- LEFT SIDE -->
+        <div class="login-info">
+
+            <a href="index.html" class="logo">
+                <span>AXEN</span><b>TRA</b>
+            </a>
+
+            <div class="info-content">
+
+                <div class="badge">
+                    ✦ AI + DATA SCIENCE POWERED
+                </div>
+
+                <h1>
+                    Work Smarter.<br>
+                    <span>Decide Better.</span>
+                </h1>
+
+                <p>
+                    Welcome back to AXENTRA.
+                    Turn your workplace data into intelligent
+                    insights, predictions and smarter decisions.
+                </p>
+
+                <div class="mini-features">
+
+                    <div>
+                        <span>📊</span>
+                        <p>Smart Analytics</p>
+                    </div>
+
+                    <div>
+                        <span>🤖</span>
+                        <p>AI Assistant</p>
+                    </div>
+
+                    <div>
+                        <span>🔮</span>
+                        <p>Predictions</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+        <div class="login-section">
+
+            <div class="login-card">
+
+                <div class="login-heading">
+
+                    <h2>Enter Your Workspace</h2>
+                    <p>Sign in to unlock smarter work with AXENTRA.</p>
+
+                </div>
+
+
+                <form id="loginForm">
+
+                    <div class="input-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@company.com"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <div class="password-label">
+                            <label for="password">Password</label>
+                            <a href="#">Forgot password?</a>
+                        </div>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" class="login-submit">
+                        Login
+                        <span>→</span>
+                    </button>
+
+                    <p id="loginMessage" role="status" aria-live="polite"></p>
+
+                </form>
+
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+
+                <button type="button" class="google-btn">
+                    <span>G</span>
+                    Continue with Google
+                </button>
+
+
+                <p class="signup-text">
+                    Don't have an account?
+                    <a href="#">Create Account</a>
+                </p>
+
+            </div>
+
+
+            <p class="back-home">
+                <a href="index.html">← Back to AXENTRA</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

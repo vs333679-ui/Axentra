@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Employees</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .employee-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .add-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        .employee-table th,
+        .employee-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #1d2943;
+        }
+
+        .employee-table th {
+            color: #8993ad;
+            font-size: 13px;
+        }
+
+        .employee-table td {
+            font-size: 14px;
+        }
+
+        .employee-table-wrap {
+            overflow-x: auto;
+        }
+
+        .employee-form {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .employee-form input,
+        .employee-form select {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            padding: 12px;
+            background: #121a30;
+            color: white;
+            border: 1px solid #26304a;
+            border-radius: 8px;
+        }
+
+        .employee-form button {
+            margin-top: 8px;
+        }
+
+        .status {
+            color: #4ade80;
+        }
+
+        @media (max-width: 600px) {
+            .employee-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo"><span>✦</span> AXENTRA</div>
+            <p class="menu-title">ADMIN MENU</p>
+
+            <nav>
+                <a href="dashboard.html">⌂ <span>Overview</span></a>
+                <a href="analytics.html">▥ <span>Analytics</span></a>
+                <a href="employees.html" class="active">♙ <span>Employees</span></a>
+                <a href="predictions.html">◈ <span>Predictions</span></a>
+                <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+                <a href="reports.html">▤ <span>Reports</span></a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="settings.html">⚙ <span>Settings</span></a>
+                <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="employee-header">
+                <div>
+                    <h1>Employee Management</h1>
+                    <p style="color:#7e89a5; margin-top:8px;">
+                        View and manage your workplace team.
+                    </p>
+                </div>
+                <button class="add-btn" id="showFormBtn">
+                    + Add Employee
+                </button>
+            </header>
+
+            <section class="card employee-form" id="employeeForm">
+                <h3>Add New Team Member</h3>
+                <form id="addEmployeeForm">
+                    <input id="empName" placeholder="Full name (e.g. Amit Patel)" required>
+                    <input id="empEmail" type="email" placeholder="Work email (e.g. amit@example.com)" required>
+                    <input id="empPassword" type="password" placeholder="Initial temporary password" required minlength="4">
+
+                    <select id="empRole" required>
+                        <option value="Employee">Role: Employee</option>
+                        <option value="Manager">Role: Manager</option>
+                        <option value="Admin">Role: Admin</option>
+                    </select>
+
+                    <select id="empDepartment" required>
+                        <option value="">Select department</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Development">Development</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Sales">Sales</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                    </select>
+
+                    <select id="empManager">
+                        <option value="">Assign Reporting Manager (Optional)</option>
+                    </select>
+
+                    <button class="add-btn" type="submit" id="addEmpBtn">+ Save to MySQL Database</button>
+                    <p id="empFormMessage" style="margin-top:10px; font-size:13px;"></p>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <div>
+                        <h3>All Organization Members</h3>
+                        <p id="employeeCount" style="color:#7e89a5; font-size:13px;">Loading users...</p>
+                    </div>
+                    <button class="add-btn" id="refreshUsersBtn" style="padding:8px 14px; font-size:12px; background:#1e293b; border:1px solid #334155;">↻ Refresh</button>
+                </div>
+
+                <div class="employee-table-wrap">
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Manager</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeList">
+                            <tr><td colspan="6" style="text-align:center; color:#8993ad;">Loading members from MySQL database...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+        const showFormBtn = document.getElementById("showFormBtn");
+        const employeeForm = document.getElementById("employeeForm");
+        const addEmployeeForm = document.getElementById("addEmployeeForm");
+        const employeeList = document.getElementById("employeeList");
+        const employeeCount = document.getElementById("employeeCount");
+        const empFormMessage = document.getElementById("empFormMessage");
+        const empManagerSelect = document.getElementById("empManager");
+
+        showFormBtn.addEventListener("click", function () {
+            employeeForm.style.display =
+                employeeForm.style.display === "block" ? "none" : "block";
+            empFormMessage.textContent = "";
+        });
+
+        function escapeHTML(str) {
+            return String(str ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API}/api/admin/users`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    employeeList.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#f87171;">Admin session required. Please <a href="login.html" style="color:#6366f1;">login as Admin</a>.</td></tr>';
+                    employeeCount.textContent = "Unauthorized";
+                    return;
+                }
+
+                const data = await response.json();
+                const users = data.users || [];
+
+                employeeCount.textContent = `${users.length} active member${users.length === 1 ? '' : 's'}`;
+
+                // Populate manager dropdown
+                if (empManagerSelect) {
+                    empManagerSelect.innerHTML = '<option value="">Assign Reporting Manager (Optional)</option>';
+                    users.filter(u => u.role === "Manager" || u.role === "Admin").forEach(mgr => {
+                        const opt = document.createElement("option");
+                        opt.value = mgr.id;
+                        opt.textContent = `${mgr.name} (${mgr.role} - ${mgr.department})`;
+                        empManagerSelect.appendChild(opt);
+                    });
+                }
+
+                if (users.length === 0) {
+                    employeeList.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#8993ad;">No users registered in database yet.</td></tr>';
+                    return;
+                }
+
+                employeeList.innerHTML = users.map(user => {
+                    const roleBadgeColor = user.role === 'Admin' ? '#ef4444' : (user.role === 'Manager' ? '#6366f1' : '#06b6d4');
+                    return `
+                        <tr>
+                            <td><strong>${escapeHTML(user.name)}</strong></td>
+                            <td style="color:#94a3b8;">${escapeHTML(user.email)}</td>
+                            <td><span style="display:inline-block; padding:3px 8px; border-radius:12px; font-size:11px; background:rgba(255,255,255,0.06); color:${roleBadgeColor}; font-weight:600;">${escapeHTML(user.role)}</span></td>
+                            <td>${escapeHTML(user.department)}</td>
+                            <td style="color:#94a3b8;">${escapeHTML(user.manager_name || "—")}</td>
+                            <td class="status">Active</td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (err) {
+                console.error("Load users failed:", err);
+                employeeList.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#f87171;">Error loading users: ${escapeHTML(err.message)}</td></tr>`;
+            }
+        }
+
+        addEmployeeForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("empName").value.trim();
+            const email = document.getElementById("empEmail").value.trim();
+            const password = document.getElementById("empPassword").value;
+            const role = document.getElementById("empRole").value;
+            const department = document.getElementById("empDepartment").value;
+            const manager_id = document.getElementById("empManager").value || null;
+
+            empFormMessage.style.color = "#06b6d4";
+            empFormMessage.textContent = "Saving new member to MySQL database...";
+
+            try {
+                const response = await fetch(`${API}/api/admin/users`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ name, email, password, role, department, manager_id })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Failed to create user");
+                }
+
+                empFormMessage.style.color = "#10b981";
+                empFormMessage.textContent = result.message || "User created successfully!";
+                addEmployeeForm.reset();
+                await loadUsers();
+                setTimeout(() => { employeeForm.style.display = "none"; }, 1500);
+            } catch (err) {
+                empFormMessage.style.color = "#ef4444";
+                empFormMessage.textContent = err.message;
+            }
+        });
+
+        document.getElementById("refreshUsersBtn")?.addEventListener("click", loadUsers);
+
+        document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+            e.preventDefault();
+            try {
+                await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+            } catch (_) {}
+            window.location.href = "login.html";
+        });
+
+        loadUsers();
+    </script>
+</body>
+</html>

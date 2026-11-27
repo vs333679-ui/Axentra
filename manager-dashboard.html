@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXENTRA | Manager Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080D1C;
+  --sidebar:#0C1224;
+  --card:#0F172A;
+  --border:#1E293B;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
+  --purple:#6366F1;
+  --cyan:#06B6D4;
+  --green:#10B981;
+  --red:#F43F5E;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+button,input,select,textarea { font:inherit; }
+button,a,select { cursor:pointer; }
+
+.sidebar {
+  position:fixed; top:0; left:0; width:240px; height:100vh;
+  overflow-y:auto; background:var(--sidebar);
+  border-right:1px solid var(--border); padding:28px 16px;
+  display:flex; flex-direction:column; z-index:10;
+}
+.logo { font-size:25px; font-weight:bold; margin:0 0 8px 8px; }
+.logo span { color:var(--purple); }
+.role-label {
+  color:var(--muted); font-size:12px; letter-spacing:1.5px;
+  margin:0 0 30px 8px;
+}
+.nav-label { font-size:11px; color:#71809f; margin:12px 8px; letter-spacing:1.5px; }
+.sidebar nav { display:flex; flex-direction:column; gap:7px; }
+.sidebar nav a,.logout {
+  display:block; text-decoration:none; color:var(--muted);
+  padding:13px 12px; border-radius:9px; font-size:14px;
+}
+.sidebar nav a:hover,.sidebar nav a.active,.logout:hover {
+  color:white; background:#202448;
+}
+.sidebar nav a.active { border-left:3px solid var(--purple); }
+.logout {
+  margin-top:auto; border:1px solid var(--border); text-align:center;
+}
+
+.main { margin-left:240px; padding:30px; min-height:100vh; }
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:15px; margin-bottom:28px;
+}
+.topbar h1 { font-size:27px; }
+.topbar p,.muted {
+  color:var(--muted); font-size:13px; margin-top:7px; line-height:1.6;
+}
+.manager-badge {
+  background:#202448; color:#c6c5ff; border:1px solid #45467c;
+  padding:10px 14px; border-radius:20px; font-size:12px; white-space:nowrap;
+}
+.page-section { display:none; }
+.page-section.active { display:block; }
+
+.welcome {
+  padding:26px; background:linear-gradient(120deg,#191c40,#10283a);
+  border:1px solid #30345e; border-radius:16px; margin-bottom:24px;
+}
+.welcome h2 { font-size:24px; margin-bottom:10px; }
+.welcome p { color:#b9c5df; line-height:1.6; }
+
+.stats {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px; margin-bottom:24px;
+}
+.stat-card,.card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:21px;
+}
+.stat-card p { color:var(--muted); font-size:13px; margin-bottom:13px; }
+.stat-card h3 { font-size:29px; }
+.stat-card small { display:block; color:var(--cyan); margin-top:9px; }
+.section-heading { font-size:21px; margin-bottom:17px; }
+.grid-two {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px; margin-bottom:22px;
+}
+.card h3 { font-size:17px; margin-bottom:8px; }
+.card-description {
+  color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:20px;
+}
+label { display:block; font-size:13px; color:#c7d1e6; margin-bottom:8px; }
+input,select,textarea {
+  width:100%; background:#0a1122; color:var(--text);
+  border:1px solid #303d59; border-radius:8px; padding:12px;
+  outline:none; margin-bottom:16px;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--purple); }
+textarea { min-height:90px; resize:vertical; }
+.primary-btn {
+  border:none; background:linear-gradient(100deg,var(--purple),#6969ec);
+  color:white; font-weight:bold; border-radius:8px; padding:12px 17px;
+}
+.primary-btn:hover { opacity:.88; }
+.primary-btn:disabled { opacity:.5; cursor:not-allowed; }
+.form-message {
+  color:var(--green); font-size:13px; margin-top:13px;
+  line-height:1.5; overflow-wrap:anywhere;
+}
+.form-message.error { color:var(--red); }
+
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; min-width:650px; font-size:13px; }
+th,td { text-align:left; padding:15px 12px; border-bottom:1px solid var(--border); }
+th { color:var(--muted); font-weight:normal; }
+td select { min-width:125px; padding:8px; margin:0; }
+.status {
+  display:inline-block; border-radius:20px; padding:6px 9px;
+  font-size:11px; background:#202448; color:#c6c5ff;
+}
+.progress-track {
+  height:7px; background:#263149; border-radius:20px;
+  overflow:hidden; margin-top:9px;
+}
+.progress-fill {
+  height:100%; background:linear-gradient(90deg,var(--purple),var(--cyan));
+  border-radius:20px;
+}
+.member-row {
+  display:flex; justify-content:space-between; gap:12px;
+  margin:20px 0; font-size:13px;
+}
+.member-row small { color:var(--muted); }
+.insight {
+  padding:15px; border:1px solid var(--border); background:#0c1529;
+  border-radius:10px; margin-top:12px; line-height:1.6;
+  font-size:13px; color:#c8d3e8;
+}
+.empty-state { color:var(--muted); text-align:center; padding:25px; }
+
+.ai-chat {
+  height:340px; overflow-y:auto; background:#0a1122;
+  border:1px solid var(--border); border-radius:10px;
+  padding:16px; margin-bottom:18px;
+}
+.ai-message {
+  max-width:90%; padding:13px 15px; margin:12px 0;
+  border:1px solid var(--border); background:#111a30;
+  border-radius:12px; font-size:13px; line-height:1.7; overflow-wrap:anywhere;
+}
+.ai-message strong { display:block; color:var(--purple); margin-bottom:5px; }
+.ai-message.user { margin-left:auto; background:#202448; }
+.ai-message.user strong { color:var(--cyan); }
+.ai-suggestions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; }
+.ai-suggestions button {
+  color:#d9d9ff; background:#202448; border:1px solid #45467c;
+  border-radius:20px; padding:9px 12px; font-size:12px;
+}
+.ai-input-row { display:flex; gap:10px; align-items:flex-start; }
+.ai-input-row textarea {
+  flex:1; min-width:0; min-height:48px; height:48px;
+  resize:vertical; margin-bottom:0;
+}
+.ai-input-row button { min-height:48px; white-space:nowrap; }
+.footer-note { color:#73809b; font-size:12px; margin-top:30px; line-height:1.6; }
+
+@media(max-width:1000px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .grid-two { grid-template-columns:1fr; }
+}
+@media(max-width:650px) {
+  .sidebar { position:relative; width:100%; height:auto; }
+  .sidebar nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .logout { margin-top:16px; }
+  .main { margin-left:0; padding:18px; }
+  .topbar { align-items:flex-start; flex-direction:column; }
+  .stats { grid-template-columns:1fr 1fr; gap:10px; }
+  .stat-card { padding:15px; }
+  .stat-card h3 { font-size:24px; }
+  .ai-input-row { flex-direction:column; }
+  .ai-input-row button { width:100%; }
+}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+  <div class="logo">AXEN<span>TRA</span></div>
+  <div class="role-label">MANAGER WORKSPACE</div>
+  <div class="nav-label">MAIN MENU</div>
+
+  <nav id="managerNav">
+    <a href="#overview" class="active" data-section="overview">⌂ &nbsp; Overview</a>
+    <a href="#assign-task" data-section="assign-task">＋ &nbsp; Assign Tasks</a>
+    <a href="#my-team" data-section="my-team">♙ &nbsp; My Team</a>
+    <a href="#task-management" data-section="task-management">☷ &nbsp; Task Tracking</a>
+    <a href="#team-workload" data-section="team-workload">▥ &nbsp; Team Workload</a>
+    <a href="#send-admin-update" data-section="send-admin-update">✉ &nbsp; Update Admin</a>
+    <a href="#ai-assistant" data-section="ai-assistant">✦ &nbsp; AI Assistant</a>
+    <a href="#team-reports" data-section="team-reports">▤ &nbsp; Team Reports</a>
+  </nav>
+
+  <a href="index.html" class="logout" id="logoutLink">↪ &nbsp; Logout</a>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">Manager Overview</h1>
+    <p>Manage your team, assign work and track progress.</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <div style="position:relative;">
+      <button id="managerNotifBtn" style="background:#0F172A; border:1px solid #1E293B; color:#F8FAFC; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; font-size:16px;" title="Notifications">
+        🔔
+        <span id="managerNotifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#F43F5E; color:white; font-size:10px; font-weight:bold; border-radius:10px; padding:2px 6px; line-height:1;">0</span>
+      </button>
+      <div id="managerNotifDropdown" style="display:none; position:absolute; right:0; top:48px; width:340px; background:#0F172A; border:1px solid #1E293B; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.6); z-index:100; padding:15px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1E293B; padding-bottom:8px; margin-bottom:10px;">
+          <strong style="color:#F8FAFC; font-size:14px;">Notifications</strong>
+          <button id="managerMarkAllRead" style="background:transparent; border:none; color:#6366F1; font-size:12px; cursor:pointer;">Mark all read</button>
+        </div>
+        <div id="managerNotifList" style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+          <p style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">No new notifications</p>
+        </div>
+      </div>
+    </div>
+    <div class="manager-badge">✦ MANAGER ACCESS</div>
+  </div>
+</header>
+
+<section class="page-section active" id="overview">
+  <div class="welcome">
+    <h2>Welcome back, <span id="managerName">Manager</span>! 👋</h2>
+    <p>Good management starts with clear tasks, balanced workloads and regular progress checks. Manage your team's daily work here.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><p>Team Members</p><h3 id="memberCount">0</h3><small>Active team</small></div>
+    <div class="stat-card"><p>Total Tasks</p><h3 id="totalTasks">0</h3><small>Assigned tasks</small></div>
+    <div class="stat-card"><p>Open Tasks</p><h3 id="pendingTasks">0</h3><small>Need attention</small></div>
+    <div class="stat-card"><p>Completed Tasks</p><h3 id="completedTasks">0</h3><small>Successfully finished</small></div>
+  </div>
+
+  <div class="grid-two">
+    <div class="card">
+      <h3>Manager Responsibilities</h3>
+      <p class="card-description">Your team's daily checklist.</p>
+      <div class="insight">✓ Assign clear tasks with deadlines.</div>
+      <div class="insight">✓ Monitor task status and delays.</div>
+      <div class="insight">✓ Balance work across team members.</div>
+      <div class="insight">✓ Review progress before deadlines.</div>
+    </div>
+    <div class="card">
+      <h3>AXENTRA Team Insights</h3>
+      <p class="card-description">Based on tasks loaded from the server.</p>
+      <div class="insight" id="overviewInsight">Loading team tasks…</div>
+      <div class="insight">Tip: distribute new tasks according to each member's current workload.</div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section" id="assign-task">
+  <h2 class="section-heading">Assign a New Task</h2>
+  <div class="card">
+    <h3>Create task</h3>
+    <p class="card-description">Enter the task details and assign it to a team member.</p>
+
+    <form id="taskForm">
+      <label for="taskTitle">Task title</label>
+      <input id="taskTitle" type="text" placeholder="e.g. Prepare weekly report" required>
+
+      <label for="assignedTo">Assign to</label>
+      <select id="assignedTo" required>
+        <option value="">Select team member</option>
+      </select>
+
+      <label for="taskPriority">Priority</label>
+      <select id="taskPriority" required>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+        <option value="Low">Low</option>
+      </select>
+
+      <label for="taskDeadline">Deadline</label>
+      <input id="taskDeadline" type="date" required>
+
+      <label for="taskDescription">Task description</label>
+      <textarea id="taskDescription" placeholder="Describe what needs to be done…"></textarea>
+
+      <button type="submit" class="primary-btn">＋ Assign Task</button>
+      <p id="taskMessage" class="form-message" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="page-section" id="my-team">
+  <h2 class="section-heading">My Team</h2>
+  <div class="card">
+    <h3>Team members</h3>
+    <p class="card-description">Review the members assigned to your team.</p>
+    <div class="table-wrap" id="teamTableWrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Open Tasks</th></tr></thead>
+        <tbody id="teamTable"></tbody>
+      </table>
+    </div>
+    <p id="teamEmpty" class="empty-state" hidden>No team members currently assigned to your team. New employees will appear here once added to AXENTRA.</p>
+  </div>
+</section>
+
+<section class="page-section" id="task-management">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:17px;">
+    <h2 class="section-heading" style="margin-bottom:0">Task Tracking</h2>
+    <button type="button" class="primary-btn" id="refreshManagerTasks" style="padding:8px 14px; font-size:12px; cursor:pointer;">↻ Refresh Tasks</button>
+  </div>
+  <div class="card">
+    <h3>All assigned tasks</h3>
+    <p class="card-description">Change a task's status using the dropdown menu. Changes are saved to the server.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>Assigned To</th><th>Priority</th><th>Deadline</th><th>Status</th></tr></thead>
+        <tbody id="taskTable"></tbody>
+      </table>
+    </div>
+    <p id="noTasks" class="empty-state" hidden>No tasks have been assigned yet.</p>
+    <p id="taskListMessage" class="form-message" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="page-section" id="team-workload">
+  <h2 class="section-heading">Team Workload</h2>
+  <div class="card">
+    <h3>Task distribution by employee</h3>
+    <p class="card-description">Number of active tasks currently assigned to each team member.</p>
+    <div id="workloadList"></div>
+  </div>
+</section>
+
+<section class="page-section" id="send-admin-update">
+  <h2 class="section-heading">Send Update to Admin</h2>
+  <div class="card">
+    <h3>Executive Communication & Status Alert</h3>
+    <p class="card-description">Directly dispatch a priority update, bottleneck alert, or sprint report to Executive Administration.</p>
+    <form id="adminUpdateForm">
+      <label for="adminUpdateTitle">Update Subject / Title</label>
+      <input id="adminUpdateTitle" type="text" placeholder="e.g. Q4 Sprint Velocity & Resource Request" required>
+
+      <label for="adminUpdateType">Update Category</label>
+      <select id="adminUpdateType">
+        <option value="manager_update">General Progress Update</option>
+        <option value="urgent_alert">Critical Blocker / Alert</option>
+        <option value="resource_request">Resource / Access Request</option>
+      </select>
+
+      <label for="adminUpdateMessage">Message / Report</label>
+      <textarea id="adminUpdateMessage" placeholder="Detail the situation, progress milestones, or items requiring executive attention..." required></textarea>
+
+      <button type="submit" class="primary-btn">✉ Send Update to Admin</button>
+      <p id="adminUpdateFeedback" class="form-message" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="page-section" id="ai-assistant">
+  <h2 class="section-heading">AXENTRA AI Assistant ✦</h2>
+  <div class="card">
+    <h3>Your Smart Workplace Assistant 🤖</h3>
+    <p class="card-description">Ask questions about workplace tasks, deadlines, priorities and team workload.</p>
+
+    <div class="ai-chat" id="aiChat" aria-live="polite">
+      <div class="ai-message"><strong>AXENTRA AI</strong>Hi Manager! I can answer basic questions using the tasks currently loaded in this dashboard.</div>
+    </div>
+
+    <div class="ai-suggestions">
+      <button type="button" data-question="How many pending tasks?">Pending tasks</button>
+      <button type="button" data-question="Show team workload">Team workload</button>
+      <button type="button" data-question="Are any tasks overdue?">Overdue tasks</button>
+      <button type="button" data-question="Show high priority tasks">High priority</button>
+    </div>
+
+    <form id="aiForm">
+      <label for="aiQuestion">Ask AXENTRA AI</label>
+      <div class="ai-input-row">
+        <textarea id="aiQuestion" placeholder="e.g. How many tasks are completed?" rows="1" required></textarea>
+        <button type="submit" class="primary-btn">✦ Ask AI</button>
+      </div>
+    </form>
+    <p class="muted">This is a rule-based demo assistant, not a live generative AI service.</p>
+  </div>
+</section>
+
+<section class="page-section" id="team-reports">
+  <h2 class="section-heading">Team Reports</h2>
+  <div class="stats">
+    <div class="stat-card"><p>Completion Rate</p><h3 id="completionRate">0%</h3><small>Based on current tasks</small></div>
+    <div class="stat-card"><p>High Priority</p><h3 id="highPriorityCount">0</h3><small>Active high-priority tasks</small></div>
+    <div class="stat-card"><p>Overdue Tasks</p><h3 id="overdueCount">0</h3><small>Past deadline and not completed</small></div>
+    <div class="stat-card"><p>Team Members</p><h3 id="reportMemberCount">0</h3><small>In this team</small></div>
+  </div>
+  <div class="card">
+    <h3>Task summary</h3>
+    <p class="card-description">Export the current task list as a CSV file that can be opened in Excel.</p>
+    <button id="exportReport" class="primary-btn" type="button">↓ Export Team Report (CSV)</button>
+    <p id="reportMessage" class="form-message" aria-live="polite"></p>
+  </div>
+</section>
+
+<p class="footer-note">AXENTRA · Manager Workspace. Task data is loaded from your Flask backend.</p>
+</main>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+const navLinks = document.querySelectorAll("#managerNav a[data-section]");
+const sections = document.querySelectorAll(".page-section");
+const pageTitle = document.getElementById("pageTitle");
+
+const titles = {
+  overview: "Manager Overview",
+  "assign-task": "Assign Tasks",
+  "my-team": "My Team",
+  "task-management": "Task Tracking",
+  "team-workload": "Team Workload",
+  "send-admin-update": "Send Update to Admin",
+  "ai-assistant": "AXENTRA AI Assistant",
+  "team-reports": "Team Reports"
+};
+
+let teamMembers = [];
+let tasks = [];
+
+function showSection(sectionId) {
+  if (!titles[sectionId]) return;
+
+  sections.forEach(section => {
+    section.classList.toggle("active", section.id === sectionId);
+  });
+
+  navLinks.forEach(link => {
+    link.classList.toggle("active", link.dataset.section === sectionId);
+  });
+
+  pageTitle.textContent = titles[sectionId];
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navLinks.forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    showSection(link.dataset.section);
+  });
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function todayString() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function employeeName(task) {
+  return task.employee || task.employee_name || task.assigned_to || "Unassigned";
+}
+
+function normalizeTask(task) {
+  return {
+    ...task,
+    id: Number(task.id),
+    title: task.title || "",
+    employee: employeeName(task),
+    priority: task.priority || "Medium",
+    deadline: String(task.deadline || "").slice(0, 10),
+    status: task.status || "Pending"
+  };
+}
+
+async function apiJSON(path, options = {}) {
+  const response = await fetch(API + path, {
+    credentials: "include",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {}
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+function refreshCounts() {
+  const completed = tasks.filter(t => t.status === "Completed").length;
+  const open = tasks.filter(t => t.status !== "Completed").length;
+  const high = tasks.filter(t => t.priority === "High" && t.status !== "Completed").length;
+  const overdue = tasks.filter(t => t.deadline && t.deadline < todayString() && t.status !== "Completed").length;
+
+  document.getElementById("totalTasks").textContent = tasks.length;
+  document.getElementById("pendingTasks").textContent = open;
+  document.getElementById("completedTasks").textContent = completed;
+  document.getElementById("completionRate").textContent =
+    (tasks.length ? Math.round(completed / tasks.length * 100) : 0) + "%";
+  document.getElementById("highPriorityCount").textContent = high;
+  document.getElementById("overdueCount").textContent = overdue;
+  document.getElementById("memberCount").textContent = teamMembers.length;
+  document.getElementById("reportMemberCount").textContent = teamMembers.length;
+
+  document.getElementById("overviewInsight").textContent = open
+    ? `There are ${open} open task(s). Review their status and deadlines.`
+    : "Great work! All assigned tasks are marked completed.";
+}
+
+function updateAssignDropdown() {
+  const dropdown = document.getElementById("assignedTo");
+  if (!dropdown) return;
+
+  dropdown.replaceChildren();
+
+  if (teamMembers.length > 0) {
+    dropdown.add(new Option("Select team member", ""));
+    teamMembers.forEach(member => {
+      const label = member.email ? `${member.name} (${member.email})` : member.name;
+      dropdown.add(new Option(label, member.id));
+    });
+  } else {
+    dropdown.add(new Option("No team members available", ""));
+  }
+}
+
+function renderTeam() {
+  const body = document.getElementById("teamTable");
+  const emptyEl = document.getElementById("teamEmpty");
+  const tableWrap = document.getElementById("teamTableWrap");
+
+  if (teamMembers.length > 0) {
+    body.innerHTML = teamMembers.map(member => {
+      const count = tasks.filter(task =>
+        String(task.employee_id) === String(member.id) &&
+        task.status !== "Completed"
+      ).length;
+
+      return `<tr>
+        <td><strong>${escapeHTML(member.name)}</strong></td>
+        <td>${escapeHTML(member.email || "—")}</td>
+        <td><span class="status">Employee</span></td>
+        <td><strong>${count}</strong> active</td>
+      </tr>`;
+    }).join("");
+
+    if (tableWrap) tableWrap.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+  } else {
+    body.innerHTML = "";
+    if (tableWrap) tableWrap.hidden = true;
+    if (emptyEl) {
+      emptyEl.textContent = "No team members currently assigned to your team. New employees will appear here once added to AXENTRA.";
+      emptyEl.hidden = false;
+    }
+  }
+}
+
+function renderWorkload() {
+  const total = tasks.filter(task => task.status !== "Completed").length;
+  const container = document.getElementById("workloadList");
+  if (!container) return;
+
+  if (teamMembers.length === 0) {
+    container.innerHTML = '<p class="empty-state">No team members assigned to display workload.</p>';
+    return;
+  }
+
+  container.innerHTML = teamMembers.map(member => {
+    const count = tasks.filter(task =>
+      String(task.employee_id) === String(member.id) &&
+      task.status !== "Completed"
+    ).length;
+
+    const percent = total ? Math.round(count / total * 100) : 0;
+
+    return `<div class="member-row">
+      <div style="flex:1">
+        <strong>${escapeHTML(member.name)}</strong>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${percent}%"></div>
+        </div>
+      </div>
+      <div style="text-align:right;min-width:110px">
+        <strong>${count} active tasks</strong><br>
+        <small>${percent}% of active task load</small>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTasks() {
+  const body = document.getElementById("taskTable");
+
+  document.getElementById("noTasks").hidden = tasks.length > 0;
+
+  body.innerHTML = tasks.map(task => `
+    <tr>
+      <td>${escapeHTML(task.title)}</td>
+      <td>${escapeHTML(employeeName(task))}</td>
+      <td><span class="status">${escapeHTML(task.priority)}</span></td>
+      <td>${escapeHTML(task.deadline || "—")}</td>
+      <td>
+        <select aria-label="Status for ${escapeHTML(task.title)}"
+                data-task-id="${task.id}" class="task-status">
+          <option ${task.status === "Pending" ? "selected" : ""}>Pending</option>
+          <option ${task.status === "In Progress" ? "selected" : ""}>In Progress</option>
+          <option ${task.status === "Completed" ? "selected" : ""}>Completed</option>
+        </select>
+      </td>
+    </tr>`).join("");
+
+  body.querySelectorAll(".task-status").forEach(select => {
+    select.addEventListener("change", async () => {
+      const taskId = select.dataset.taskId;
+      const newStatus = select.value;
+      const oldTask = tasks.find(task => String(task.id) === String(taskId));
+      const oldStatus = oldTask?.status;
+
+      select.disabled = true;
+
+      try {
+        await apiJSON(`/api/tasks/${encodeURIComponent(taskId)}/status`, {
+          method: "PUT",
+          body: JSON.stringify({ status: newStatus })
+        });
+
+        if (oldTask) oldTask.status = newStatus;
+
+        renderAll();
+
+        const message = document.getElementById("taskListMessage");
+        message.textContent = "Task status updated.";
+        message.classList.remove("error");
+      } catch (error) {
+        if (oldTask) oldTask.status = oldStatus;
+
+        const message = document.getElementById("taskListMessage");
+        message.textContent = error.message + " (Check that the backend PUT route exists.)";
+        message.classList.add("error");
+
+        renderTasks();
+      }
+    });
+  });
+
+  refreshCounts();
+}
+
+function renderAll() {
+  renderTasks();
+  renderTeam();
+  renderWorkload();
+  refreshCounts();
+}
+
+async function loadTasks() {
+  try {
+    const data = await apiJSON("/api/tasks");
+    const list = Array.isArray(data) ? data : (data.tasks || []);
+
+    tasks = list.map(normalizeTask);
+
+    // Sync any employees from tasks into teamMembers if missing
+    tasks.forEach(task => {
+      if (task.employee_id) {
+        const exists = teamMembers.some(m => String(m.id) === String(task.employee_id));
+        if (!exists) {
+          teamMembers.push({
+            id: Number(task.employee_id),
+            name: employeeName(task),
+            email: task.employee_email || ""
+          });
+        }
+      }
+    });
+
+    updateAssignDropdown();
+    renderAll();
+  } catch (error) {
+    console.error("loadTasks error:", error);
+  }
+}
+
+async function loadManagerName() {
+  try {
+    const user = await apiJSON("/api/me");
+    document.getElementById("managerName").textContent = user.name || "Manager";
+  } catch (error) {
+    document.getElementById("managerName").textContent = "Please login";
+    console.warn("Manager profile load error:", error);
+  }
+}
+
+async function loadMyTeam() {
+  try {
+    const data = await apiJSON("/api/my-team");
+    const list = Array.isArray(data) ? data : (data.employees || data.team || []);
+
+    const loadedMembers = list.map(employee => ({
+      id: Number(employee.id),
+      name: employee.name || employee.username || `Employee #${employee.id}`,
+      email: employee.email || ""
+    }));
+
+    teamMembers = loadedMembers;
+  } catch (error) {
+    console.warn("loadMyTeam notice:", error);
+  } finally {
+    updateAssignDropdown();
+    renderAll();
+  }
+}
+
+/* CORRECT TASK SUBMIT HANDLER: only one listener */
+document.getElementById("taskForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const message = document.getElementById("taskMessage");
+  message.classList.remove("error");
+
+  const title = document.getElementById("taskTitle").value.trim();
+  const employee_id = Number(document.getElementById("assignedTo").value);
+  const priority = document.getElementById("taskPriority").value;
+  const deadline = document.getElementById("taskDeadline").value;
+  const description = document.getElementById("taskDescription").value.trim();
+
+  if (!title || !employee_id || !deadline) {
+    message.textContent = "Please fill in all required fields.";
+    message.classList.add("error");
+    return;
+  }
+
+  if (deadline < todayString()) {
+    message.textContent = "Please choose today or a future deadline.";
+    message.classList.add("error");
+    return;
+  }
+
+  const submitButton = event.submitter;
+  if (submitButton) submitButton.disabled = true;
+
+  try {
+    const result = await apiJSON("/api/tasks", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        employee_id,
+        priority,
+        deadline,
+        description
+      })
+    });
+
+    message.textContent = result.message || "Task assigned successfully!";
+    event.target.reset();
+
+    await Promise.allSettled([loadMyTeam(), loadTasks()]);
+    showSection("task-management");
+  } catch (error) {
+    message.textContent = error.message +
+      " — Check that you are logged in as Manager and the Flask POST /api/tasks route is running.";
+    message.classList.add("error");
+    console.error("Task assignment error:", error);
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+});
+
+document.getElementById("logoutLink").addEventListener("click", async event => {
+  event.preventDefault();
+
+  try {
+    await apiJSON("/api/logout", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+  } catch (error) {
+    console.warn("Logout endpoint unavailable:", error);
+  }
+
+  window.location.href = "login.html";
+});
+
+document.getElementById("refreshManagerTasks")?.addEventListener("click", async () => {
+  const message = document.getElementById("taskListMessage");
+  message.textContent = "Refreshing tasks and team from server...";
+  message.classList.remove("error");
+  try {
+    await Promise.allSettled([loadMyTeam(), loadTasks()]);
+    renderAll();
+    message.textContent = "Dashboard updated with latest server state.";
+  } catch (err) {
+    message.textContent = "Refresh failed: " + err.message;
+    message.classList.add("error");
+  }
+});
+
+function getAIResponse(raw) {
+  const question = raw.toLowerCase();
+
+  if (question.includes("pending") || question.includes("open")) {
+    return `There are ${tasks.filter(t => t.status === "Pending").length} pending tasks and ${tasks.filter(t => t.status === "In Progress").length} in progress.`;
+  }
+
+  if (question.includes("complete") || question.includes("finished")) {
+    return `${tasks.filter(t => t.status === "Completed").length} out of ${tasks.length} tasks are completed.`;
+  }
+
+  if (question.includes("overdue") || question.includes("deadline") || question.includes("late")) {
+    const late = tasks.filter(t => t.deadline < todayString() && t.status !== "Completed");
+
+    return late.length
+      ? `Overdue tasks: ${late.map(t => `${t.title} (${employeeName(t)})`).join(", ")}.`
+      : "No overdue tasks were found.";
+  }
+
+  if (question.includes("workload") || question.includes("busy") || question.includes("team")) {
+    return "Current active workload: " + teamMembers.map(member =>
+      `${member.name}: ${tasks.filter(t => String(t.employee_id) === String(member.id) && t.status !== "Completed").length} task(s)`
+    ).join("; ");
+  }
+
+  if (question.includes("high") || question.includes("urgent") || question.includes("priority")) {
+    const high = tasks.filter(t => t.priority === "High" && t.status !== "Completed");
+
+    return high.length
+      ? `Active high-priority tasks: ${high.map(t => t.title).join(", ")}.`
+      : "There are no active high-priority tasks.";
+  }
+
+  if (question.includes("total") || question.includes("how many")) {
+    return `There are ${tasks.length} total tasks: ${tasks.filter(t => t.status === "Pending").length} pending, ${tasks.filter(t => t.status === "In Progress").length} in progress, and ${tasks.filter(t => t.status === "Completed").length} completed.`;
+  }
+
+  return "Ask me about pending tasks, completed tasks, overdue deadlines, high-priority tasks or team workload.";
+}
+
+function addChatMessage(sender, message, isUser = false) {
+  const bubble = document.createElement("div");
+  bubble.className = "ai-message" + (isUser ? " user" : "");
+
+  const name = document.createElement("strong");
+  name.textContent = sender;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  bubble.append(name, paragraph);
+
+  const chat = document.getElementById("aiChat");
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("aiForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = document.getElementById("aiQuestion");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  addChatMessage("You", question, true);
+  addChatMessage("AXENTRA AI", getAIResponse(question));
+
+  input.value = "";
+  input.focus();
+});
+
+document.querySelectorAll(".ai-suggestions button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById("aiQuestion").value = button.dataset.question;
+    document.getElementById("aiForm").requestSubmit();
+  });
+});
+
+document.getElementById("exportReport").addEventListener("click", () => {
+  const rows = [
+    ["Task", "Assigned To", "Priority", "Deadline", "Status"],
+    ...tasks.map(task => [
+      task.title,
+      employeeName(task),
+      task.priority,
+      task.deadline,
+      task.status
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Axentra-Team-Report.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+
+  document.getElementById("reportMessage").textContent =
+    "Team report exported. Open the CSV file in Excel.";
+});
+
+// --- NOTIFICATIONS & ADMIN COMMUNICATION ---
+async function loadManagerNotifications() {
+  try {
+    const data = await apiJSON("/api/notifications");
+    const badge = document.getElementById("managerNotifBadge");
+    const list = document.getElementById("managerNotifList");
+
+    const unread = data.unread_count || 0;
+    if (badge) {
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? "99+" : unread;
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    if (list) {
+      if (data.notifications && data.notifications.length > 0) {
+        list.innerHTML = data.notifications.map(n => `
+          <div style="padding:10px; border-radius:8px; background:${n.is_read ? 'rgba(255,255,255,0.03)' : 'rgba(99,102,241,0.1)'}; border:1px solid ${n.is_read ? 'transparent' : '#3730a3'}; font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:${n.is_read ? '#cbd5e1' : '#a5b4fc'}; font-size:13px;">${escapeHTML(n.title)}</strong>
+              <small style="color:#64748b;">${escapeHTML(n.time || "")}</small>
+            </div>
+            <p style="color:#94a3b8; line-height:1.4; margin:0;">${escapeHTML(n.message)}</p>
+          </div>
+        `).join("");
+      } else {
+        list.innerHTML = '<p style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">No notifications</p>';
+      }
+    }
+  } catch (err) {
+    console.warn("Notifications load error:", err);
+  }
+}
+
+const notifBtn = document.getElementById("managerNotifBtn");
+const notifDropdown = document.getElementById("managerNotifDropdown");
+if (notifBtn && notifDropdown) {
+  notifBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isShown = notifDropdown.style.display === "block";
+    notifDropdown.style.display = isShown ? "none" : "block";
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!notifDropdown.contains(e.target) && e.target !== notifBtn) {
+      notifDropdown.style.display = "none";
+    }
+  });
+}
+
+document.getElementById("managerMarkAllRead")?.addEventListener("click", async () => {
+  try {
+    await apiJSON("/api/notifications/read-all", { method: "PUT" });
+    await loadManagerNotifications();
+  } catch (err) {
+    console.error("Mark all read failed:", err);
+  }
+});
+
+// Admin update form submission
+document.getElementById("adminUpdateForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const feedback = document.getElementById("adminUpdateFeedback");
+  feedback.classList.remove("error");
+  feedback.textContent = "Transmitting update to Executive Admin...";
+
+  const title = document.getElementById("adminUpdateTitle").value.trim();
+  const type = document.getElementById("adminUpdateType").value;
+  const message = document.getElementById("adminUpdateMessage").value.trim();
+
+  if (!title || !message) {
+    feedback.textContent = "Please provide both title and message.";
+    feedback.classList.add("error");
+    return;
+  }
+
+  try {
+    const res = await apiJSON("/api/notifications/send-to-admin", {
+      method: "POST",
+      body: JSON.stringify({ title, message, type })
+    });
+    feedback.textContent = res.message || "Update successfully delivered to Admin dashboard!";
+    e.target.reset();
+  } catch (err) {
+    feedback.textContent = "Failed to send update: " + err.message;
+    feedback.classList.add("error");
+  }
+});
+
+(async function init() {
+  await Promise.allSettled([
+    loadManagerName(),
+    loadMyTeam(),
+    loadTasks(),
+    loadManagerNotifications()
+  ]);
+  renderAll();
+})();
+</script>
+</body>
+</html>

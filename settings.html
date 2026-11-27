@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Settings</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .settings-container {
+            max-width: 900px;
+            margin-top: 25px;
+        }
+
+        .settings-card {
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .settings-card h2 {
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .settings-card > p {
+            color: #9ba8c7;
+            font-size: 14px;
+        }
+
+        .field {
+            margin-top: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5ef;
+            font-size: 14px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border-radius: 9px;
+            border: 1px solid #303b58;
+            background: #080d1c;
+            color: #f5f7ff;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 16px 0;
+            border-bottom: 1px solid #27314b;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-row p {
+            margin: 5px 0 0;
+            color: #9ba8c7;
+            font-size: 13px;
+        }
+
+        .setting-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #7775ff;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #7775ff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #625fe5;
+        }
+
+        #saveMessage {
+            color: #4de0b5;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo"><span>✦</span> AXENTRA</div>
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">⌂ <span>Overview</span></a>
+            <a href="analytics.html">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html" class="active">⚙ <span>Settings</span></a>
+            <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Settings ⚙️</h1>
+                <p>Manage your profile, security credentials and workspace preferences.</p>
+            </div>
+        </header>
+
+        <div class="settings-container">
+
+            <section class="settings-card">
+                <h2>👤 Profile Information</h2>
+                <p>Update your authentic identity stored in the AXENTRA MySQL database.</p>
+
+                <div class="field">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Your full name">
+                </div>
+
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Your work email">
+                </div>
+
+                <div class="field">
+                    <label for="department">Department</label>
+                    <select id="department">
+                        <option value="Executive Management">Executive Management</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Development">Development</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Sales">Sales</option>
+                        <option value="HR">HR</option>
+                        <option value="Finance">Finance</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="userRole">Assigned Role</label>
+                    <input type="text" id="userRole" disabled style="opacity:0.6; cursor:not-allowed;" value="Loading...">
+                </div>
+
+                <button class="save-btn" id="saveProfileBtn">Save Profile to MySQL</button>
+                <p id="profileMessage" style="margin-top:12px; font-size:13px;" aria-live="polite"></p>
+            </section>
+
+            <section class="settings-card">
+                <h2>🔒 Security & Password Update</h2>
+                <p>Safely change your login password. Passwords are encrypted with Bcrypt.</p>
+
+                <div class="field">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter existing password" required>
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Minimum 6 characters" required>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your new password" required>
+                </div>
+
+                <button class="save-btn" id="savePasswordBtn" style="background:#4f46e5;">Update Password</button>
+                <p id="passwordMessage" style="margin-top:12px; font-size:13px;" aria-live="polite"></p>
+            </section>
+
+            <section class="settings-card">
+                <h2>🔔 Notifications & Workspace Preferences</h2>
+                <p>System notification defaults.</p>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Task Assignment & Status Alerts</strong>
+                        <p>Receive real-time alerts across the Employee → Manager → Admin workflow.</p>
+                    </div>
+                    <input type="checkbox" id="taskNotifications" checked disabled>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Executive Performance Summaries</strong>
+                        <p>Generate automated weekly productivity and sprint metrics.</p>
+                    </div>
+                    <input type="checkbox" id="weeklyReports" checked>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const API = "http://127.0.0.1:5000";
+
+    async function loadCurrentProfile() {
+        try {
+            const response = await fetch(`${API}/api/me`, {
+                method: "GET",
+                credentials: "include"
+            });
+
+            if (!response.ok) return;
+
+            const user = await response.json();
+            if (user.name) document.getElementById("fullName").value = user.name;
+            if (user.email) document.getElementById("email").value = user.email;
+            if (user.role) document.getElementById("userRole").value = user.role;
+            if (user.department) document.getElementById("department").value = user.department;
+        } catch (err) {
+            console.warn("Failed to load profile:", err);
+        }
+    }
+
+    document.getElementById("saveProfileBtn")?.addEventListener("click", async () => {
+        const msg = document.getElementById("profileMessage");
+        const name = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const department = document.getElementById("department").value;
+
+        if (!name || !email) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "Please provide both full name and email.";
+            return;
+        }
+
+        msg.style.color = "#06b6d4";
+        msg.textContent = "Updating profile in MySQL...";
+
+        try {
+            const res = await fetch(`${API}/api/settings/profile`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ name, email, department })
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Profile update failed");
+
+            msg.style.color = "#10b981";
+            msg.textContent = "✓ " + (data.message || "Profile successfully updated in database!");
+        } catch (err) {
+            msg.style.color = "#ef4444";
+            msg.textContent = err.message;
+        }
+    });
+
+    document.getElementById("savePasswordBtn")?.addEventListener("click", async () => {
+        const msg = document.getElementById("passwordMessage");
+        const current_password = document.getElementById("currentPassword").value;
+        const new_password = document.getElementById("newPassword").value;
+        const confirm_password = document.getElementById("confirmPassword").value;
+
+        if (!current_password || !new_password) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "Please fill in current and new password.";
+            return;
+        }
+
+        if (new_password.length < 6) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "New password must be at least 6 characters long.";
+            return;
+        }
+
+        if (new_password !== confirm_password) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "New password and confirmation do not match.";
+            return;
+        }
+
+        msg.style.color = "#06b6d4";
+        msg.textContent = "Verifying and updating encrypted password...";
+
+        try {
+            const res = await fetch(`${API}/api/settings/password`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ current_password, new_password })
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Password update failed");
+
+            msg.style.color = "#10b981";
+            msg.textContent = "✓ " + (data.message || "Password successfully changed!");
+            document.getElementById("currentPassword").value = "";
+            document.getElementById("newPassword").value = "";
+            document.getElementById("confirmPassword").value = "";
+        } catch (err) {
+            msg.style.color = "#ef4444";
+            msg.textContent = err.message;
+        }
+    });
+
+    document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+        e.preventDefault();
+        try {
+            await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+        } catch (_) {}
+        window.location.href = "login.html";
+    });
+
+    loadCurrentProfile();
+</script>
+</body>
+</html>

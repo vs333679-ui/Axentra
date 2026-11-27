@@ -1,0 +1,1230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXENTRA | Employee Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #080D1C;
+    --sidebar: #0C1224;
+    --card: #0F172A;
+    --border: #1E293B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --purple: #6366F1;
+    --cyan: #06B6D4;
+    --green: #10B981;
+    --orange: #F59E0B;
+    --red: #F43F5E;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button, a {
+    cursor: pointer;
+}
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 240px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin: 0 0 8px 8px;
+}
+
+.logo span {
+    color: var(--purple);
+}
+
+.role-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    margin: 0 0 30px 8px;
+}
+
+.nav-label {
+    font-size: 11px;
+    color: #71809f;
+    letter-spacing: 1.5px;
+    margin: 12px 8px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar nav a,
+.logout {
+    text-decoration: none;
+    color: var(--muted);
+    padding: 13px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    color: white;
+    background: #202448;
+}
+
+.sidebar nav a.active {
+    border-left: 3px solid var(--purple);
+}
+
+.logout {
+    display: block;
+    margin-top: auto;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.logout:hover {
+    background: #202448;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.user-badge {
+    border: 1px solid #45467c;
+    color: #d2d1ff;
+    background: #202448;
+    border-radius: 25px;
+    padding: 10px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.page-section {
+    display: none;
+}
+
+.page-section.active {
+    display: block;
+}
+
+.welcome {
+    padding: 28px;
+    background: linear-gradient(120deg, #191c40, #10283a);
+    border: 1px solid #30345e;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.welcome h2 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #c0cbe1;
+    line-height: 1.7;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card, .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 21px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.stat-card h3 {
+    font-size: 29px;
+}
+
+.stat-card small {
+    display: block;
+    margin-top: 9px;
+    color: var(--cyan);
+}
+
+.grid-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.card h3 {
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.card-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.section-heading {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.insight {
+    padding: 15px;
+    border: 1px solid var(--border);
+    background: #0c1529;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c8d3e8;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    color: var(--muted);
+    font-weight: normal;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 6px 9px;
+    background: #202448;
+    color: #d2d1ff;
+    font-size: 11px;
+}
+
+.priority-high {
+    color: var(--red);
+}
+
+.priority-medium {
+    color: var(--orange);
+}
+
+.priority-low {
+    color: var(--green);
+}
+
+select, input, textarea {
+    width: 100%;
+    padding: 12px;
+    background: #0a1122;
+    color: var(--text);
+    border: 1px solid #303d59;
+    border-radius: 8px;
+    outline: none;
+}
+
+select:focus, input:focus, textarea:focus {
+    border-color: var(--purple);
+}
+
+td select {
+    min-width: 130px;
+    padding: 8px;
+}
+
+label {
+    display: block;
+    color: #c7d1e6;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.primary-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 17px;
+    color: white;
+    background: linear-gradient(100deg, var(--purple), #6969ec);
+    font-weight: bold;
+}
+
+.primary-btn:hover {
+    opacity: 0.88;
+}
+
+.secondary-btn {
+    background: #182139;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 13px;
+}
+
+.progress-track {
+    height: 8px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #263149;
+    margin: 14px 0 9px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--purple), var(--cyan));
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 14px;
+}
+
+.message {
+    color: var(--green);
+    font-size: 13px;
+    margin-top: 13px;
+    line-height: 1.6;
+}
+
+.ai-chat {
+    height: 340px;
+    overflow-y: auto;
+    background: #0a1122;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.ai-message {
+    max-width: 90%;
+    background: #111a30;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai-message strong {
+    display: block;
+    color: var(--purple);
+    margin-bottom: 5px;
+}
+
+.ai-message.user {
+    margin-left: auto;
+    background: #202448;
+}
+
+.ai-message.user strong {
+    color: var(--cyan);
+}
+
+.ai-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.ai-suggestions button {
+    background: #202448;
+    color: #d8d7ff;
+    border: 1px solid #45467c;
+    border-radius: 20px;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
+.ai-input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.ai-input-row textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    height: 48px;
+    margin: 0;
+}
+
+.ai-input-row button {
+    min-height: 48px;
+    white-space: nowrap;
+}
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    font-size: 14px;
+}
+
+.profile-row span {
+    color: var(--muted);
+}
+
+.footer-note {
+    margin-top: 30px;
+    color: #73809b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 1000px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .logout {
+        margin-top: 16px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 24px;
+    }
+
+    .ai-input-row {
+        flex-direction: column;
+    }
+
+    .ai-input-row button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">AXEN<span>TRA</span></div>
+    <div class="role-label">EMPLOYEE WORKSPACE</div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav id="employeeNav">
+        <a href="#overview" class="active" data-section="overview">⌂ &nbsp; Overview</a>
+        <a href="#my-tasks" data-section="my-tasks">☷ &nbsp; My Tasks</a>
+        <a href="#my-performance" data-section="my-performance">▥ &nbsp; My Performance</a>
+        <a href="#ai-assistant" data-section="ai-assistant">✦ &nbsp; AI Assistant</a>
+        <a href="#my-profile" data-section="my-profile">♙ &nbsp; My Profile</a>
+    </nav>
+
+    <a href="index.html" class="logout">↪ &nbsp; Logout</a>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="pageTitle">Employee Overview</h1>
+        <p>Manage your tasks, track progress and work smarter with AXENTRA.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:16px;">
+        <div style="position:relative;">
+            <button id="employeeNotifBtn" style="background:#0F172A; border:1px solid #1E293B; color:#F8FAFC; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; font-size:16px;" title="Notifications">
+                🔔
+                <span id="employeeNotifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:#F43F5E; color:white; font-size:10px; font-weight:bold; border-radius:10px; padding:2px 6px; line-height:1;">0</span>
+            </button>
+            <div id="employeeNotifDropdown" style="display:none; position:absolute; right:0; top:48px; width:340px; background:#0F172A; border:1px solid #1E293B; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.6); z-index:100; padding:15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1E293B; padding-bottom:8px; margin-bottom:10px;">
+                    <strong style="color:#F8FAFC; font-size:14px;">Notifications</strong>
+                    <button id="employeeMarkAllRead" style="background:transparent; border:none; color:#6366F1; font-size:12px; cursor:pointer;">Mark all read</button>
+                </div>
+                <div id="employeeNotifList" style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+                    <p style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">No new notifications</p>
+                </div>
+            </div>
+        </div>
+        <div class="user-badge">♙ EMPLOYEE ACCESS</div>
+    </div>
+</header>
+
+<!-- OVERVIEW -->
+<section class="page-section active" id="overview">
+    <div class="welcome">
+        
+<h1>Welcome back, <span id="userName">User</span>! 👋</h1>
+
+        <p>Every task completed is progress made. Check your priorities, keep an eye on deadlines and make today productive.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <p>Assigned Tasks</p>
+            <h3 id="totalTasks">5</h3>
+            <small>All your tasks</small>
+        </div>
+        <div class="stat-card">
+            <p>Pending Tasks</p>
+            <h3 id="pendingTasks">2</h3>
+            <small>Waiting to start</small>
+        </div>
+        <div class="stat-card">
+            <p>In Progress</p>
+            <h3 id="progressTasks">2</h3>
+            <small>Currently working on</small>
+        </div>
+        <div class="stat-card">
+            <p>Completed</p>
+            <h3 id="completedTasks">1</h3>
+            <small>Tasks finished</small>
+        </div>
+    </div>
+
+    <div class="grid-two">
+        <div class="card">
+            <h3>My Upcoming Tasks</h3>
+            <p class="card-description">Keep your next deadlines in sight.</p>
+            <div id="upcomingTasks"></div>
+        </div>
+
+        <div class="card">
+            <h3>AXENTRA Smart Tips ✦</h3>
+            <p class="card-description">Simple ideas to make your workday more productive.</p>
+            <div class="insight">🎯 Start with high-priority tasks before moving to smaller ones.</div>
+            <div class="insight">⏰ Break large assignments into smaller, manageable steps.</div>
+            <div class="insight">✓ Update your task status as your work progresses.</div>
+        </div>
+    </div>
+</section>
+
+<!-- MY TASKS -->
+<section class="page-section" id="my-tasks">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h2 class="section-heading" style="margin-bottom:0">My Tasks</h2>
+        <button type="button" class="secondary-btn" id="refreshEmployeeTasks" style="padding:8px 14px; font-size:12px; cursor:pointer;">↻ Refresh Tasks</button>
+    </div>
+
+    <div class="card">
+        <h3>Tasks assigned to me</h3>
+        <p class="card-description">
+            Review task details and update the status as you work.
+            In the backend version, these tasks will come from your manager.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="taskTable"></tbody>
+            </table>
+        </div>
+
+        <p id="emptyTasks" class="muted" hidden>No tasks available.</p>
+        <p id="taskMessage" class="message" aria-live="polite"></p>
+    </div>
+</section>
+
+<!-- MY PERFORMANCE -->
+<section class="page-section" id="my-performance">
+    <h2 class="section-heading">My Performance</h2>
+
+    <div class="grid-two">
+        <div class="card">
+            <h3>Task Completion</h3>
+            <p class="card-description">Your completed tasks compared with all assigned tasks.</p>
+            <h2 id="completionRate" style="font-size:36px;">20%</h2>
+            <div class="progress-track">
+                <div class="progress-fill" id="completionBar" style="width:20%"></div>
+            </div>
+            <p id="completionText" class="muted">1 of 5 tasks completed.</p>
+        </div>
+
+        <div class="card">
+            <h3>My Work Summary</h3>
+            <div class="insight">Assigned tasks: <strong id="performanceTotal">5</strong></div>
+            <div class="insight">Completed: <strong id="performanceCompleted">1</strong></div>
+            <div class="insight">Still active: <strong id="performanceActive">4</strong></div>
+            <div class="insight">Overdue: <strong id="performanceOverdue">0</strong></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Improvement Tips</h3>
+        <p class="card-description">Use these suggestions to organize your work better.</p>
+        <div class="insight">1. Review your pending tasks at the beginning of the day.</div>
+        <div class="insight">2. Prioritize tasks with the closest deadlines.</div>
+        <div class="insight">3. Tell your manager early if a deadline is at risk.</div>
+    </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section class="page-section" id="ai-assistant">
+    <h2 class="section-heading">AXENTRA AI Assistant ✦</h2>
+
+    <div class="card">
+        <h3>Your Personal Workplace Assistant 🤖</h3>
+        <p class="card-description">
+            Ask about your tasks, deadlines, priorities or time management.
+        </p>
+
+        <div class="ai-chat" id="aiChat" aria-live="polite">
+            <div class="ai-message">
+                <strong>AXENTRA AI</strong>
+                Hi Vaishali! 👋 I can help you review your sample tasks and plan your workday.
+                What would you like to know?
+            </div>
+        </div>
+
+        <div class="ai-suggestions">
+            <button type="button" data-question="How many pending tasks do I have?">My pending tasks</button>
+            <button type="button" data-question="Which tasks are high priority?">High-priority tasks</button>
+            <button type="button" data-question="Do I have overdue tasks?">My deadlines</button>
+            <button type="button" data-question="How can I manage my time better?">Time management</button>
+        </div>
+
+        <form id="aiForm">
+            <label for="aiQuestion">Ask AXENTRA AI</label>
+            <div class="ai-input-row">
+                <textarea id="aiQuestion"
+                    placeholder="Ask a question about your work..."
+                    required></textarea>
+                <button type="submit" class="primary-btn">✦ Ask AI</button>
+            </div>
+        </form>
+
+        <p class="muted">
+            Demo assistant: responses are generated using predefined rules.
+            A shared AI backend will be connected later for all three roles.
+        </p>
+    </div>
+</section>
+
+<!-- MY PROFILE -->
+<section class="page-section" id="my-profile">
+    <h2 class="section-heading">My Profile</h2>
+
+    <div class="card">
+        <h3>Employee Information</h3>
+        <p class="card-description">Authenticated account details from database.</p>
+
+        <div class="profile-row">
+            <span>Full Name</span>
+            <strong id="profileName">Loading...</strong>
+        </div>
+        <div class="profile-row">
+            <span>Role</span>
+            <strong id="profileRole">Employee</strong>
+        </div>
+        <div class="profile-row">
+            <span>Department</span>
+            <strong id="profileDept">Technology</strong>
+        </div>
+        <div class="profile-row">
+            <span>Email</span>
+            <strong id="profileEmail">...</strong>
+        </div>
+
+        <p class="muted">
+            Profile details verified against AXENTRA MySQL database.
+        </p>
+    </div>
+</section>
+
+<p class="footer-note">
+    AXENTRA · Employee Workspace. Live tasks connected to MySQL backend.
+</p>
+
+</main>
+
+<script>
+// Sidebar: change content without opening a new page.
+const navLinks = document.querySelectorAll("#employeeNav a[data-section]");
+const sections = document.querySelectorAll(".page-section");
+const pageTitle = document.getElementById("pageTitle");
+
+const titles = {
+    "overview": "Employee Overview",
+    "my-tasks": "My Tasks",
+    "my-performance": "My Performance",
+    "ai-assistant": "AXENTRA AI Assistant",
+    "my-profile": "My Profile"
+};
+
+function showSection(sectionId) {
+    if (!titles[sectionId]) return;
+
+    sections.forEach(section => {
+        section.classList.toggle("active", section.id === sectionId);
+    });
+
+    navLinks.forEach(link => {
+        link.classList.toggle("active", link.dataset.section === sectionId);
+    });
+
+    pageTitle.textContent = titles[sectionId];
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navLinks.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        showSection(link.dataset.section);
+    });
+});
+
+const API = "http://127.0.0.1:5000";
+
+function dateOffset(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+let tasks = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function loadEmployeeProfile() {
+    const nameElement = document.getElementById("userName");
+
+    try {
+        const response = await fetch(`${API}/api/me`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            nameElement.textContent = "Employee";
+            return;
+        }
+
+        const user = await response.json();
+        nameElement.textContent = user.name || "Employee";
+
+        if (document.getElementById("profileName")) document.getElementById("profileName").textContent = user.name || "—";
+        if (document.getElementById("profileRole")) document.getElementById("profileRole").textContent = user.role || "Employee";
+        if (document.getElementById("profileDept")) document.getElementById("profileDept").textContent = user.department || "Technology";
+        if (document.getElementById("profileEmail")) document.getElementById("profileEmail").textContent = user.email || "—";
+
+    } catch (error) {
+        console.warn("Profile loading error:", error);
+        nameElement.textContent = "Employee";
+    }
+}
+
+async function loadEmployeeTasks() {
+    const taskMessage = document.getElementById("taskMessage");
+    taskMessage.textContent = "Loading tasks from AXENTRA server...";
+    taskMessage.style.color = "var(--cyan)";
+
+    try {
+        const response = await fetch(`${API}/api/tasks`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (response.status === 401) {
+            taskMessage.textContent = "Please log in to load your live tasks.";
+            taskMessage.style.color = "var(--red)";
+            return;
+        }
+
+        if (response.ok) {
+            const data = await response.json();
+            const list = Array.isArray(data) ? data : (data.tasks || []);
+            tasks = list.map(t => ({
+                id: Number(t.id),
+                title: t.title || "Untitled Task",
+                priority: t.priority || "Medium",
+                deadline: String(t.deadline || "").slice(0, 10),
+                status: t.status || "Pending",
+                description: t.description || "",
+                manager_name: t.manager_name || "Manager"
+            }));
+
+            renderTasks();
+            if (tasks.length > 0) {
+                taskMessage.textContent = `Synced ${tasks.length} live task(s) from MySQL database.`;
+                taskMessage.style.color = "var(--green)";
+            } else {
+                taskMessage.textContent = "No tasks currently assigned to you.";
+                taskMessage.style.color = "var(--muted)";
+            }
+        } else {
+            const err = await response.json().catch(() => ({}));
+            taskMessage.textContent = err.error || "Could not fetch tasks from server.";
+            taskMessage.style.color = "var(--red)";
+            renderTasks();
+        }
+    } catch (error) {
+        console.warn("Could not connect to Flask backend; fallback to local mode.", error);
+        taskMessage.textContent = "Flask server offline. Showing demo mode tasks.";
+        taskMessage.style.color = "var(--orange)";
+        tasks = [
+            { id: 1, title: "Prepare weekly report", priority: "High", deadline: dateOffset(1), status: "In Progress", description: "Review team velocity" },
+            { id: 2, title: "Review project documentation", priority: "Medium", deadline: dateOffset(2), status: "Pending", description: "Audit component specs" },
+            { id: 3, title: "Update task tracker", priority: "Low", deadline: dateOffset(4), status: "Completed", description: "Sync board items" }
+        ];
+        renderTasks();
+    }
+}
+
+function renderTasks() {
+    const taskTable = document.getElementById("taskTable");
+    const emptyNotice = document.getElementById("emptyTasks");
+
+    if (emptyNotice) emptyNotice.hidden = tasks.length !== 0;
+
+    taskTable.innerHTML = tasks.map(task => {
+        const priorityClass = task.priority === "High"
+            ? "priority-high"
+            : task.priority === "Medium"
+                ? "priority-medium"
+                : "priority-low";
+
+        return `
+            <tr>
+                <td><strong>${escapeHTML(task.title)}</strong>${task.description ? `<br><small style="color:var(--muted)">${escapeHTML(task.description)}</small>` : ""}</td>
+                <td class="${priorityClass}">${escapeHTML(task.priority)}</td>
+                <td>${escapeHTML(task.deadline || "—")}</td>
+                <td>
+                    <select
+                        aria-label="Status for ${escapeHTML(task.title)}"
+                        data-task-id="${task.id}"
+                        class="employee-task-status"
+                        onchange="updateTaskStatus(${task.id}, this.value)">
+                        <option value="Pending" ${task.status === "Pending" ? "selected" : ""}>Pending</option>
+                        <option value="In Progress" ${task.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                        <option value="Completed" ${task.status === "Completed" ? "selected" : ""}>Completed</option>
+                    </select>
+                </td>
+            </tr>`;
+    }).join("");
+
+    renderDashboard();
+}
+
+async function updateTaskStatus(taskId, newStatus) {
+    const taskMessage = document.getElementById("taskMessage");
+    const task = tasks.find(t => String(t.id) === String(taskId));
+    const oldStatus = task ? task.status : "Pending";
+
+    // Optimistic UI update
+    if (task) task.status = newStatus;
+    renderDashboard();
+
+    taskMessage.textContent = `Saving status change for Task #${taskId}...`;
+    taskMessage.style.color = "var(--cyan)";
+
+    try {
+        const response = await fetch(`${API}/api/tasks/${encodeURIComponent(taskId)}/status`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({ status: newStatus })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.error || "Status update failed on server");
+        }
+
+        taskMessage.textContent = `Task #${taskId} updated to '${newStatus}' in MySQL database.`;
+        taskMessage.style.color = "var(--green)";
+        renderTasks();
+    } catch (error) {
+        if (task) task.status = oldStatus;
+        renderTasks();
+        taskMessage.textContent = `Failed to update status: ${error.message}`;
+        taskMessage.style.color = "var(--red)";
+    }
+}
+
+function renderDashboard() {
+    const total = tasks.length;
+    const pending = tasks.filter(task => task.status === "Pending").length;
+    const inProgress = tasks.filter(task => task.status === "In Progress").length;
+    const completed = tasks.filter(task => task.status === "Completed").length;
+    const overdue = tasks.filter(task =>
+        task.deadline < dateOffset(0) && task.status !== "Completed"
+    ).length;
+
+    const completion = total
+        ? Math.round(completed / total * 100)
+        : 0;
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("pendingTasks").textContent = pending;
+    document.getElementById("progressTasks").textContent = inProgress;
+    document.getElementById("completedTasks").textContent = completed;
+
+    document.getElementById("completionRate").textContent = completion + "%";
+    document.getElementById("completionBar").style.width = completion + "%";
+    document.getElementById("completionText").textContent =
+        `${completed} of ${total} tasks completed.`;
+
+    document.getElementById("performanceTotal").textContent = total;
+    document.getElementById("performanceCompleted").textContent = completed;
+    document.getElementById("performanceActive").textContent = pending + inProgress;
+    document.getElementById("performanceOverdue").textContent = overdue;
+
+    const upcoming = tasks
+        .filter(task => task.status !== "Completed")
+        .sort((a, b) => a.deadline.localeCompare(b.deadline))
+        .slice(0, 3);
+
+    const upcomingContainer = document.getElementById("upcomingTasks");
+
+    if (!upcoming.length) {
+        upcomingContainer.innerHTML =
+            '<div class="insight">All your tasks are completed. Great work! 🎉</div>';
+    } else {
+        upcomingContainer.innerHTML = upcoming.map(task => `
+            <div class="insight">
+                <strong>${escapeHTML(task.title)}</strong>
+                <p style="margin-top:5px">
+                    Deadline: ${escapeHTML(task.deadline)}
+                    · ${escapeHTML(task.status)}
+                </p>
+            </div>`).join("");
+    }
+}
+
+// Employee AI demo responses.
+function getAIResponse(rawQuestion) {
+    const question = rawQuestion.toLowerCase();
+
+    if (question.includes("pending")) {
+        const pending = tasks.filter(task => task.status === "Pending");
+        return pending.length
+            ? `You have ${pending.length} pending task(s): ${pending.map(task => task.title).join(", ")}. Consider starting with the task whose deadline is closest.`
+            : "You have no pending tasks right now. Great job!";
+    }
+
+    if (question.includes("high") || question.includes("priority") || question.includes("urgent")) {
+        const high = tasks.filter(task =>
+            task.priority === "High" && task.status !== "Completed"
+        );
+
+        return high.length
+            ? `Your active high-priority tasks are: ${high.map(task => task.title).join(", ")}. Review these first.`
+            : "You have no active high-priority tasks in the current demo.";
+    }
+
+    if (question.includes("overdue") || question.includes("deadline") || question.includes("late")) {
+        const overdue = tasks.filter(task =>
+            task.deadline < dateOffset(0) && task.status !== "Completed"
+        );
+
+        const upcoming = tasks.filter(task =>
+            task.status !== "Completed" && task.deadline >= dateOffset(0)
+        ).sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+        if (overdue.length) {
+            return `You have ${overdue.length} overdue task(s): ${overdue.map(task => task.title).join(", ")}. Please review them and contact your manager if you need support.`;
+        }
+
+        if (upcoming.length) {
+            return `No overdue tasks were found in the demo. Your next deadline is "${upcoming[0].title}" on ${upcoming[0].deadline}.`;
+        }
+
+        return "You have no active deadlines because all your tasks are completed.";
+    }
+
+    if (question.includes("complete") || question.includes("finished")) {
+        const completed = tasks.filter(task => task.status === "Completed");
+        return `You have completed ${completed.length} out of ${tasks.length} tasks. Your completion rate is ${tasks.length ? Math.round(completed.length / tasks.length * 100) : 0}%.`;
+    }
+
+    if (question.includes("time") || question.includes("manage") || question.includes("productive")) {
+        return "Try this plan: 1) Start with your nearest high-priority deadline. 2) Divide large tasks into smaller steps. 3) Avoid switching between tasks too often. 4) Update your task status when you make progress.";
+    }
+
+    if (question.includes("how many") || question.includes("total") || question.includes("tasks")) {
+        const pending = tasks.filter(task => task.status === "Pending").length;
+        const progress = tasks.filter(task => task.status === "In Progress").length;
+        const completed = tasks.filter(task => task.status === "Completed").length;
+
+        return `You have ${tasks.length} total tasks: ${pending} pending, ${progress} in progress and ${completed} completed.`;
+    }
+
+    return "I can help with pending tasks, high-priority work, deadlines, completed tasks and time management. Try one of the suggestion buttons.";
+}
+
+function addChatMessage(sender, message, isUser = false) {
+    const bubble = document.createElement("div");
+    bubble.className = "ai-message" + (isUser ? " user" : "");
+
+    const name = document.createElement("strong");
+    name.textContent = sender;
+
+    const content = document.createElement("p");
+    content.textContent = message;
+
+    bubble.appendChild(name);
+    bubble.appendChild(content);
+    aiChat.appendChild(bubble);
+
+    aiChat.scrollTop = aiChat.scrollHeight;
+}
+
+const aiForm = document.getElementById("aiForm");
+const aiQuestion = document.getElementById("aiQuestion");
+const aiChat = document.getElementById("aiChat");
+
+aiForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const question = aiQuestion.value.trim();
+    if (!question) return;
+
+    addChatMessage("You", question, true);
+    addChatMessage("AXENTRA AI", getAIResponse(question));
+
+    aiQuestion.value = "";
+    aiQuestion.focus();
+});
+
+document.querySelectorAll(".ai-suggestions button").forEach(button => {
+    button.addEventListener("click", () => {
+        aiQuestion.value = button.dataset.question;
+        aiForm.requestSubmit();
+    });
+});
+
+document.getElementById("refreshEmployeeTasks")?.addEventListener("click", () => {
+    loadEmployeeTasks();
+});
+
+document.querySelectorAll(".logout").forEach(link => {
+    link.addEventListener("click", async event => {
+        event.preventDefault();
+        try {
+            await fetch(`${API}/api/logout`, {
+                method: "POST",
+                credentials: "include"
+            });
+        } catch (_) {}
+        window.location.href = "login.html";
+    });
+});
+
+// --- NOTIFICATIONS ---
+async function loadEmployeeNotifications() {
+    try {
+        const response = await fetch(`${API}/api/notifications`, {
+            method: "GET",
+            credentials: "include"
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const badge = document.getElementById("employeeNotifBadge");
+        const list = document.getElementById("employeeNotifList");
+
+        const unread = data.unread_count || 0;
+        if (badge) {
+            if (unread > 0) {
+                badge.textContent = unread > 99 ? "99+" : unread;
+                badge.style.display = "inline-block";
+            } else {
+                badge.style.display = "none";
+            }
+        }
+
+        if (list) {
+            if (data.notifications && data.notifications.length > 0) {
+                list.innerHTML = data.notifications.map(n => `
+                    <div style="padding:10px; border-radius:8px; background:${n.is_read ? 'rgba(255,255,255,0.03)' : 'rgba(99,102,241,0.1)'}; border:1px solid ${n.is_read ? 'transparent' : '#3730a3'}; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong style="color:${n.is_read ? '#cbd5e1' : '#a5b4fc'}; font-size:13px;">${escapeHTML(n.title)}</strong>
+                            <small style="color:#64748b;">${escapeHTML(n.time || "")}</small>
+                        </div>
+                        <p style="color:#94a3b8; line-height:1.4; margin:0;">${escapeHTML(n.message)}</p>
+                    </div>
+                `).join("");
+            } else {
+                list.innerHTML = '<p style="color:#94a3b8; font-size:13px; text-align:center; padding:10px;">No notifications</p>';
+            }
+        }
+    } catch (err) {
+        console.warn("Employee notifications load error:", err);
+    }
+}
+
+const empNotifBtn = document.getElementById("employeeNotifBtn");
+const empNotifDropdown = document.getElementById("employeeNotifDropdown");
+if (empNotifBtn && empNotifDropdown) {
+    empNotifBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isShown = empNotifDropdown.style.display === "block";
+        empNotifDropdown.style.display = isShown ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!empNotifDropdown.contains(e.target) && e.target !== empNotifBtn) {
+            empNotifDropdown.style.display = "none";
+        }
+    });
+}
+
+document.getElementById("employeeMarkAllRead")?.addEventListener("click", async () => {
+    try {
+        await fetch(`${API}/api/notifications/read-all`, {
+            method: "PUT",
+            credentials: "include"
+        });
+        await loadEmployeeNotifications();
+    } catch (err) {
+        console.error("Mark all read failed:", err);
+    }
+});
+
+loadEmployeeProfile();
+loadEmployeeTasks();
+loadEmployeeNotifications();
+</script>
+
+</body>
+</html>

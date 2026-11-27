@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | AI Assistant</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .assistant-container {
+            max-width: 950px;
+            margin: 25px auto;
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .assistant-header {
+            padding: 22px;
+            border-bottom: 1px solid #27314b;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .ai-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: #292650;
+            color: #b8b4ff;
+            border-radius: 14px;
+            font-size: 25px;
+        }
+
+        .assistant-header h2 {
+            margin: 0 0 6px;
+            font-size: 19px;
+        }
+
+        .assistant-header p {
+            margin: 0;
+            color: #4de0b5;
+            font-size: 13px;
+        }
+
+        .chat-area {
+            padding: 24px;
+            min-height: 300px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 14px 16px;
+            border-radius: 13px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot-message {
+            background: #1a2540;
+            color: #e2e8ff;
+            border-bottom-left-radius: 3px;
+        }
+
+        .user-message {
+            background: #5148bb;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 3px;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 24px 20px;
+        }
+
+        .suggestion {
+            background: #151f35;
+            color: #c6c5ff;
+            border: 1px solid #38355f;
+            padding: 9px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .suggestion:hover {
+            background: #292650;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 12px;
+            padding: 18px 24px;
+            border-top: 1px solid #27314b;
+        }
+
+        .chat-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #303b58;
+            border-radius: 10px;
+            background: #080d1c;
+            color: white;
+            outline: none;
+        }
+
+        .chat-form button {
+            border: none;
+            border-radius: 10px;
+            padding: 0 22px;
+            background: #7775ff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chat-form button:hover {
+            background: #625fe5;
+        }
+
+        .demo-note {
+            color: #9ba8c7;
+            font-size: 12px;
+            text-align: center;
+            padding: 0 15px 18px;
+        }
+
+        @media (max-width: 600px) {
+            .chat-form {
+                padding: 14px;
+            }
+
+            .chat-area {
+                padding: 16px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo"><span>✦</span> AXENTRA</div>
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">⌂ <span>Overview</span></a>
+            <a href="analytics.html">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html" class="active">✦ <span>AI Assistant</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html">⚙ <span>Settings</span></a>
+            <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>AI Assistant ✨</h1>
+                <p>Your workplace companion for smarter decisions and live analytics.</p>
+            </div>
+        </header>
+
+        <section class="assistant-container">
+            <div class="assistant-header">
+                <div class="ai-icon">✦</div>
+                <div>
+                    <h2>AXENTRA Assistant</h2>
+                    <p>● Live Intelligence & Workplace Copilot</p>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chatArea" aria-live="polite">
+                <div class="message bot-message">
+                    Hi! 👋 I'm your AXENTRA Assistant.
+
+                    I can provide strategic guidance on productivity, workload management, task prioritization, or answer questions directly using live MySQL organization data.
+                </div>
+            </div>
+
+            <div class="suggestions">
+                <button class="suggestion" type="button"
+                    data-question="What is our current completion rate?">
+                    Completion rate
+                </button>
+
+                <button class="suggestion" type="button"
+                    data-question="How should I manage workload?">
+                    Manage workload
+                </button>
+
+                <button class="suggestion" type="button"
+                    data-question="How can I prioritize tasks?">
+                    Prioritize tasks
+                </button>
+
+                <button class="suggestion" type="button"
+                    data-question="Show team task distribution">
+                    Task distribution
+                </button>
+            </div>
+
+            <form class="chat-form" id="chatForm">
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Ask AXENTRA something..."
+                    aria-label="Type your message"
+                    required
+                >
+                <button type="submit">Send ➤</button>
+            </form>
+
+            <p class="demo-note">
+                AXENTRA Intelligent Workplace Copilot · Context-aware assistant backed by real MySQL metrics.
+            </p>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = "http://127.0.0.1:5000";
+    const chatArea = document.getElementById("chatArea");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+
+    let liveContext = null;
+
+    async function fetchLiveContext() {
+        try {
+            const res = await fetch(`${API}/api/analytics`, { credentials: "include" });
+            if (res.ok) liveContext = await res.json();
+        } catch (_) {}
+    }
+    fetchLiveContext();
+
+    function addMessage(text, className) {
+        const message = document.createElement("div");
+        message.className = "message " + className;
+        message.textContent = text;
+        chatArea.appendChild(message);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function getAssistantReply(question) {
+        const q = question.toLowerCase();
+
+        if (q.includes("completion") || q.includes("progress")) {
+            if (liveContext) {
+                return `Based on live MySQL database tracking: Total tasks: ${liveContext.total_tasks}, Completed: ${liveContext.completed_tasks}, Overall completion rate is ${liveContext.completion_rate}%. Productivity rating is ${liveContext.productivity_score}%.`;
+            }
+            return "Based on current benchmarks: Aim to keep task completion above 80% per sprint. Currently monitoring active assignments in your workspace.";
+        }
+
+        if (q.includes("workload") || q.includes("distribution")) {
+            if (liveContext) {
+                return `Current active workload: ${liveContext.pending_tasks + liveContext.in_progress_tasks} open task(s) across ${liveContext.total_employees} employee(s). High priority: ${liveContext.high_priority_tasks}, Medium: ${liveContext.medium_priority_tasks}, Low: ${liveContext.low_priority_tasks}. Balanced delegation is recommended.`;
+            }
+            return "Recommendation: Review each team member's open assignments and deadlines before assigning new tasks. Utilize the Workload tab in the Manager Dashboard to balance capacity.";
+        }
+
+        if (q.includes("priorit") || q.includes("urgent")) {
+            return "AXENTRA Prioritization Matrix:\n1. Urgent & High Priority: Address blockers and deadlines within 24-48 hours.\n2. Medium Priority: Main development and feature work.\n3. Low Priority: Technical debt and documentation.";
+        }
+
+        if (q.includes("productivity") || q.includes("improve")) {
+            return "Productivity Strategies:\n• Set unambiguous deadlines and acceptance criteria when assigning tasks.\n• Keep task updates frequent so managers and executive administration can resolve bottlenecks early.\n• Use the automated notifications to maintain workflow alignment.";
+        }
+
+        return "I can help you monitor team productivity, analyze live task completion rates, balance workloads, and optimize workflow priorities. Feel free to ask about any of these areas!";
+    }
+
+    function sendMessage(question) {
+        const cleanedQuestion = question.trim();
+
+        if (!cleanedQuestion) return;
+
+        addMessage(cleanedQuestion, "user-message");
+        const reply = getAssistantReply(cleanedQuestion);
+        setTimeout(() => addMessage(reply, "bot-message"), 300);
+    }
+
+    chatForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        sendMessage(userInput.value);
+        userInput.value = "";
+        userInput.focus();
+    });
+
+    document.querySelectorAll(".suggestion").forEach(function(button) {
+        button.addEventListener("click", function() {
+            sendMessage(button.dataset.question);
+        });
+    });
+
+    document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+        e.preventDefault();
+        try {
+            await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+        } catch (_) {}
+        window.location.href = "login.html";
+    });
+</script>
+</body>
+</html>

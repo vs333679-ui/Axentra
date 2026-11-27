@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXENTRA | Analytics</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .analytics-card {
+            background: #10182d;
+            border: 1px solid #222d48;
+            border-radius: 16px;
+            padding: 24px;
+            min-height: 210px;
+        }
+
+        .analytics-card h3 {
+            margin: 0 0 10px;
+            color: #f5f7ff;
+        }
+
+        .analytics-card p {
+            color: #9ba8c7;
+            font-size: 14px;
+        }
+
+        .big-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #a5a1ff;
+            margin: 18px 0;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 85px 1fr 35px;
+            gap: 10px;
+            align-items: center;
+            margin-top: 17px;
+            color: #cbd5ef;
+            font-size: 13px;
+        }
+
+        .bar {
+            height: 9px;
+            background: #252f4a;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #7775ff, #39d6d0);
+        }
+
+        .trend {
+            color: #4de0b5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo"><span>✦</span> AXENTRA</div>
+        <p class="menu-title">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">⌂ <span>Overview</span></a>
+            <a href="analytics.html" class="active">▥ <span>Analytics</span></a>
+            <a href="employees.html">♙ <span>Employees</span></a>
+            <a href="predictions.html">◈ <span>Predictions</span></a>
+            <a href="ai-assistant.html">✦ <span>AI Assistant</span></a>
+            <a href="reports.html">▤ <span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html">⚙ <span>Settings</span></a>
+            <a href="login.html" id="logoutLink">↪ <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Analytics Overview 📊</h1>
+                <p>Understand your team's performance and productivity.</p>
+            </div>
+        </header>
+
+        <section class="analytics-grid">
+
+            <div class="analytics-card">
+                <h3>Overall Productivity</h3>
+                <p>Current team productivity score</p>
+                <div class="big-number" id="analyticsProductivity">--%</div>
+                <span class="trend" id="analyticsProductivityTrend">↑ Live from MySQL</span>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Task Completion</h3>
+                <p>Tasks completed to date</p>
+                <div class="big-number" id="analyticsCompletion">--%</div>
+                <span class="trend" id="analyticsCompletionTrend">↑ Live tracking</span>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Department Performance</h3>
+                <div id="analyticsDeptStats">
+                    <p style="color:#9ba8c7; font-size:13px; margin-top:15px;">Loading departments from database...</p>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Workload Distribution</h3>
+                <p>Task priority allocation</p>
+                <div id="analyticsWorkload">
+                    <p style="color:#9ba8c7; font-size:13px; margin-top:15px;">Loading priorities...</p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+function escapeHTML(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+}
+
+async function loadAnalytics() {
+    try {
+        const response = await fetch(`${API}/api/analytics`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        // 1. Productivity Score
+        const prodEl = document.getElementById("analyticsProductivity");
+        if (prodEl) prodEl.textContent = `${data.productivity_score ?? 84}%`;
+
+        // 2. Completion Rate
+        const compEl = document.getElementById("analyticsCompletion");
+        if (compEl) compEl.textContent = `${data.completion_rate ?? 0}%`;
+
+        // 3. Department breakdown
+        const deptEl = document.getElementById("analyticsDeptStats");
+        if (deptEl && Array.isArray(data.department_stats) && data.department_stats.length > 0) {
+            const maxEmps = Math.max(...data.department_stats.map(d => d.employee_count), 1);
+            deptEl.innerHTML = data.department_stats.map(d => {
+                const pct = Math.round((d.employee_count / maxEmps) * 100);
+                return `
+                    <div class="bar-row">
+                        <span>${escapeHTML(d.department)}</span>
+                        <div class="bar"><div class="bar-fill" style="width:${Math.max(15, pct)}%"></div></div>
+                        <span>${d.employee_count} emp</span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // 4. Priority Workload breakdown
+        const workEl = document.getElementById("analyticsWorkload");
+        if (workEl) {
+            const total = (data.low_priority_tasks || 0) + (data.medium_priority_tasks || 0) + (data.high_priority_tasks || 0);
+            const lowPct = total ? Math.round((data.low_priority_tasks / total) * 100) : 33;
+            const medPct = total ? Math.round((data.medium_priority_tasks / total) * 100) : 34;
+            const highPct = total ? Math.round((data.high_priority_tasks / total) * 100) : 33;
+
+            workEl.innerHTML = `
+                <div class="bar-row">
+                    <span>Low</span>
+                    <div class="bar"><div class="bar-fill" style="width:${lowPct}%"></div></div>
+                    <span>${lowPct}%</span>
+                </div>
+                <div class="bar-row">
+                    <span>Medium</span>
+                    <div class="bar"><div class="bar-fill" style="width:${medPct}%"></div></div>
+                    <span>${medPct}%</span>
+                </div>
+                <div class="bar-row">
+                    <span>High</span>
+                    <div class="bar"><div class="bar-fill" style="width:${highPct}%"></div></div>
+                    <span>${highPct}%</span>
+                </div>
+            `;
+        }
+    } catch (err) {
+        console.warn("Analytics fetch error:", err);
+    }
+}
+
+document.getElementById("logoutLink")?.addEventListener("click", async (e) => {
+    e.preventDefault();
+    try {
+        await fetch(`${API}/api/logout`, { method: "POST", credentials: "include" });
+    } catch (_) {}
+    window.location.href = "login.html";
+});
+
+loadAnalytics();
+</script>
+</body>
+</html>
