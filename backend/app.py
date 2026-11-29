@@ -2,7 +2,7 @@ import os
 import sys
 from datetime import date
 
-# Ensure backend directory is in path and configure database driver before loading Flask-MySQLdb
+# Import db_config first to ensure PyMySQL patches MySQLdb before flask_mysqldb is imported
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from db_config import apply_flask_mysql, is_production, load_project_env, require_secret_key
 
@@ -195,9 +195,14 @@ def health():
         cursor.execute("SELECT 1")
         cursor.fetchone()
         return jsonify(status="ok", database="connected"), 200
-    except Exception:
+    except Exception as e:
         app.logger.exception("Health check failed")
-        return jsonify(status="degraded", database="unavailable"), 503
+        res = {"status": "degraded", "database": "unavailable"}
+        if not IS_PRODUCTION:
+            res["error"] = str(e)
+            if "1045" in str(e):
+                res["hint"] = "TiDB Cloud credentials failed: please verify MYSQL_PASSWORD in .env matches the password configured in Render, and ensure your IP is allowed in TiDB Cloud IP Access List."
+        return jsonify(res), 503
     finally:
         if cursor:
             cursor.close()
@@ -221,9 +226,10 @@ def login():
             (email,)
         )
         user = cursor.fetchone()
-    except Exception:
+    except Exception as e:
         app.logger.exception("Login database query failed")
-        return jsonify(message=PUBLIC_ERROR), 500
+        err_msg = PUBLIC_ERROR if IS_PRODUCTION else f"Database error: {e}"
+        return jsonify(message=err_msg), 500
     finally:
         if cursor:
             cursor.close()

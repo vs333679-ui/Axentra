@@ -292,7 +292,7 @@ OK (100% Passing)
 
 ### Architecture
 - **Frontend:** GitHub Pages (`https://vs333679-ui.github.io/Axentra/`)
-- **Backend API:** Render Web Service (`https://axentra-backend.onrender.com`)
+- **Backend API:** Render Web Service (`https://axentra-ego7.onrender.com`)
 - **Database:** TiDB Cloud Serverless (MySQL 8.0 compatible with TLS/SSL)
 
 ### Centralized API Configuration (`api-config.js`)

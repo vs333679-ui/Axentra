@@ -15,8 +15,7 @@
   var LOCAL_API_URL = "http://127.0.0.1:5000";
 
   // Production Render Web Service URL
-  // Update this once your Render service is created
-  var DEFAULT_PROD_API_URL = "https://axentra-backend.onrender.com";
+  var DEFAULT_PROD_API_URL = "https://axentra-ego7.onrender.com";
 
   function resolveApiUrl() {
     // 1. Explicit window override

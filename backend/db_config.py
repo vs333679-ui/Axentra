@@ -14,6 +14,18 @@ from dotenv import load_dotenv
 try:
     import pymysql
     pymysql.install_as_MySQLdb()
+    import pymysql.constants
+    import pymysql.cursors
+    import pymysql.converters
+    import pymysql.err
+
+    sys.modules["MySQLdb"] = pymysql
+    sys.modules["_mysql"] = pymysql
+    sys.modules["MySQLdb.constants"] = pymysql.constants
+    sys.modules["MySQLdb.cursors"] = pymysql.cursors
+    sys.modules["MySQLdb.converters"] = pymysql.converters
+    sys.modules["MySQLdb.err"] = pymysql.err
+    sys.modules["MySQLdb._exceptions"] = pymysql.err
 except Exception:
     pass
 
@@ -23,13 +35,22 @@ def project_root():
 
 
 def load_project_env():
+    # Load from project_root/.env and backend/.env with override=True
     root_env = os.path.join(project_root(), ".env")
-    load_dotenv(root_env)
+    backend_env = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.exists(root_env):
+        load_dotenv(root_env, override=True)
+    if os.path.exists(backend_env):
+        load_dotenv(backend_env, override=True)
     return root_env
 
 
 def is_production():
-    return os.environ.get("RENDER") == "true" or os.environ.get("ENVIRONMENT") == "production" or os.environ.get("FLASK_ENV") == "production"
+    # Render sets RENDER=true automatically in production
+    if os.environ.get("RENDER") == "true":
+        return True
+    env = (os.environ.get("ENVIRONMENT") or os.environ.get("FLASK_ENV") or "").lower()
+    return env == "production" and os.environ.get("RENDER") == "true"
 
 
 def require_secret_key():
