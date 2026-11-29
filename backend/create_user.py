@@ -10,11 +10,11 @@ from flask_bcrypt import Bcrypt
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 app = Flask(__name__)
-app.config["MYSQL_HOST"] = "localhost"
-app.config["MYSQL_USER"] = "root"
+app.config["MYSQL_HOST"] = os.environ.get("MYSQL_HOST", "localhost")
+app.config["MYSQL_USER"] = os.environ.get("MYSQL_USER", "root")
 app.config["MYSQL_PASSWORD"] = os.environ.get("MYSQL_PASSWORD")
-app.config["MYSQL_DB"] = "officeiq_db"
-app.config["MYSQL_PORT"] = 3306
+app.config["MYSQL_DB"] = os.environ.get("MYSQL_DB", os.environ.get("MYSQL_DATABASE", "officeiq_db"))
+app.config["MYSQL_PORT"] = int(os.environ.get("MYSQL_PORT", 3306))
 
 mysql = MySQL(app)
 bcrypt = Bcrypt(app)

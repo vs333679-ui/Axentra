@@ -9,36 +9,85 @@ from datetime import date
 load_dotenv()
 app = Flask(__name__)
 
-# Development settings
-app.config["SECRET_KEY"] = os.environ.get("OFFICEIQ_SECRET_KEY", "axentra_dev_secret_key_2026")
+# Secret key from environment variable
+app.config["SECRET_KEY"] = os.environ.get("OFFICEIQ_SECRET_KEY") or os.environ.get("SECRET_KEY", "axentra_dev_secret_key_2026")
 
+# Environment detection (Render sets RENDER=true automatically)
+IS_PRODUCTION = os.environ.get("RENDER") == "true" or os.environ.get("ENVIRONMENT") == "production" or os.environ.get("FLASK_ENV") == "production"
+
+# Production vs Development session cookie settings
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = False  # Local HTTP development only
+if IS_PRODUCTION:
+    # Cross-site secure cookies for GitHub Pages (https) -> Render backend (https)
+    app.config["SESSION_COOKIE_SECURE"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "None"
+else:
+    # Localhost development settings
+    app.config["SESSION_COOKIE_SECURE"] = False
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
-app.config["MYSQL_HOST"] = "localhost"
-app.config["MYSQL_USER"] = "root"
+# Database configuration from environment variables with safe localhost defaults
+app.config["MYSQL_HOST"] = os.environ.get("MYSQL_HOST", "localhost")
+app.config["MYSQL_USER"] = os.environ.get("MYSQL_USER", "root")
 app.config["MYSQL_PASSWORD"] = os.environ.get("MYSQL_PASSWORD")
-app.config["MYSQL_DB"] = "officeiq_db"
-app.config["MYSQL_PORT"] = 3306
+app.config["MYSQL_DB"] = os.environ.get("MYSQL_DB", os.environ.get("MYSQL_DATABASE", "officeiq_db"))
+app.config["MYSQL_PORT"] = int(os.environ.get("MYSQL_PORT", 3306))
+
+# TiDB Cloud & MySQL SSL/TLS configuration
+# TiDB Cloud enforces TLS encryption for cloud database connections.
+ca_bundle = os.environ.get("MYSQL_SSL_CA")
+if not ca_bundle:
+    try:
+        import certifi
+        ca_bundle = certifi.where()
+    except ImportError:
+        for candidate in (
+            "/etc/ssl/certs/ca-certificates.crt",  # Debian / Ubuntu / Render
+            "/etc/pki/tls/certs/ca-bundle.crt",      # RedHat / CentOS
+            "/etc/ssl/ca-bundle.pem",                # Alpine
+        ):
+            if os.path.exists(candidate):
+                ca_bundle = candidate
+                break
+
+use_ssl_env = os.environ.get("MYSQL_USE_SSL")
+if use_ssl_env is None:
+    # Automatically enable SSL when connecting to a remote host (such as TiDB Cloud)
+    enable_ssl = app.config["MYSQL_HOST"] not in ("localhost", "127.0.0.1")
+else:
+    enable_ssl = use_ssl_env.lower() in ("true", "1", "yes")
+
+if enable_ssl:
+    ssl_dict = {}
+    if ca_bundle and os.path.exists(ca_bundle):
+        ssl_dict["ca"] = ca_bundle
+    app.config["MYSQL_CUSTOM_OPTIONS"] = {"ssl": ssl_dict}
+else:
+    app.config["MYSQL_CUSTOM_OPTIONS"] = None
 
 mysql = MySQL(app)
 bcrypt = Bcrypt(app)
 
-# Support common development origins
+# Allowed CORS origins
+allowed_origins = [
+    "null",
+    "https://vs333679-ui.github.io",
+    "http://127.0.0.1:5500", "http://localhost:5500",
+    "http://127.0.0.1:5501", "http://localhost:5501",
+    "http://127.0.0.1:3000", "http://localhost:3000",
+    "http://127.0.0.1:5000", "http://localhost:5000",
+    "http://127.0.0.1:8000", "http://localhost:8000",
+    "http://127.0.0.1:5173", "http://localhost:5173",
+    "http://127.0.0.1:8080", "http://localhost:8080"
+]
+frontend_url = os.environ.get("FRONTEND_URL")
+if frontend_url and frontend_url not in allowed_origins:
+    allowed_origins.append(frontend_url)
+
 CORS(
     app,
     supports_credentials=True,
-    origins=[
-        "null",
-        "http://127.0.0.1:5500", "http://localhost:5500",
-        "http://127.0.0.1:5501", "http://localhost:5501",
-        "http://127.0.0.1:3000", "http://localhost:3000",
-        "http://127.0.0.1:5000", "http://localhost:5000",
-        "http://127.0.0.1:8000", "http://localhost:8000",
-        "http://127.0.0.1:5173", "http://localhost:5173",
-        "http://127.0.0.1:8080", "http://localhost:8080"
-    ]
+    origins=allowed_origins
 )
 
 
@@ -1365,4 +1414,6 @@ def update_password():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    debug = not IS_PRODUCTION
+    app.run(host="0.0.0.0", port=port, debug=debug)
