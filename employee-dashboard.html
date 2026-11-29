@@ -763,6 +763,7 @@ textarea {
 
 </main>
 
+<script src="api-config.js"></script>
 <script>
 // Sidebar: change content without opening a new page.
 const navLinks = document.querySelectorAll("#employeeNav a[data-section]");
@@ -799,7 +800,7 @@ navLinks.forEach(link => {
     });
 });
 
-const API = "http://127.0.0.1:5000";
+const API = (typeof window !== "undefined" && (window.AXENTRA_API_URL || (window.getAxentraApiUrl && window.getAxentraApiUrl()))) || "http://127.0.0.1:5000";
 
 function dateOffset(days) {
     const date = new Date();

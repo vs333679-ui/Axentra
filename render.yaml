@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: axentra-backend
+    env: python
+    region: oregon
+    plan: free
+    branch: main
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: OFFICEIQ_SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://vs333679-ui.github.io
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DB
+        value: axentra
+      - key: MYSQL_USE_SSL
+        value: "true"

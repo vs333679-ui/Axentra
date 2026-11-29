@@ -216,8 +216,9 @@
     </main>
 </div>
 
+<script src="api-config.js"></script>
 <script>
-    const API = "http://127.0.0.1:5000";
+    const API = (typeof window !== "undefined" && (window.AXENTRA_API_URL || (window.getAxentraApiUrl && window.getAxentraApiUrl()))) || "http://127.0.0.1:5000";
 
     async function loadCurrentProfile() {
         try {

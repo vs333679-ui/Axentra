@@ -1,5 +1,5 @@
 // AXENTRA Admin Dashboard Scripts
-const API = "http://127.0.0.1:5000";
+const API = (typeof window !== "undefined" && (window.AXENTRA_API_URL || (window.getAxentraApiUrl && window.getAxentraApiUrl()))) || "http://127.0.0.1:5000";
 
 document.addEventListener("DOMContentLoaded", function () {
     // 1. Load authenticated admin user profile

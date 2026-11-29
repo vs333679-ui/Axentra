@@ -415,8 +415,9 @@ td select { min-width:125px; padding:8px; margin:0; }
 <p class="footer-note">AXENTRA · Manager Workspace. Task data is loaded from your Flask backend.</p>
 </main>
 
+<script src="api-config.js"></script>
 <script>
-const API = "http://127.0.0.1:5000";
+const API = (typeof window !== "undefined" && (window.AXENTRA_API_URL || (window.getAxentraApiUrl && window.getAxentraApiUrl()))) || "http://127.0.0.1:5000";
 
 const navLinks = document.querySelectorAll("#managerNav a[data-section]");
 const sections = document.querySelectorAll(".page-section");

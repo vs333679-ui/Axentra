@@ -30,8 +30,10 @@ if (loginForm) {
         message.textContent = "Signing in...";
         message.style.color = "#7c7cff";
 
+        const API = (window.AXENTRA_API_URL || (window.getAxentraApiUrl && window.getAxentraApiUrl())) || "http://127.0.0.1:5000";
+
         try {
-            const response = await fetch("http://127.0.0.1:5000/api/login", {
+            const response = await fetch(`${API}/api/login`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

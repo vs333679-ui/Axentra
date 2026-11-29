@@ -1,76 +1,41 @@
-from dotenv import load_dotenv
+import os
+import sys
+from datetime import date
+
+# Ensure backend directory is in path and configure database driver before loading Flask-MySQLdb
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from db_config import apply_flask_mysql, is_production, load_project_env, require_secret_key
+
+load_project_env()
+
 from flask import Flask, request, jsonify, session
 from flask_mysqldb import MySQL
 from flask_bcrypt import Bcrypt
 from flask_cors import CORS
-import os
-from datetime import date
-
-load_dotenv()
 app = Flask(__name__)
+app.config["SECRET_KEY"] = require_secret_key()
 
-# Secret key from environment variable
-app.config["SECRET_KEY"] = os.environ.get("OFFICEIQ_SECRET_KEY") or os.environ.get("SECRET_KEY", "axentra_dev_secret_key_2026")
+# Render sets RENDER=true. Local .env must not flip cookies into production mode.
+IS_PRODUCTION = is_production()
 
-# Environment detection (Render sets RENDER=true automatically)
-IS_PRODUCTION = os.environ.get("RENDER") == "true" or os.environ.get("ENVIRONMENT") == "production" or os.environ.get("FLASK_ENV") == "production"
-
-# Production vs Development session cookie settings
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 if IS_PRODUCTION:
-    # Cross-site secure cookies for GitHub Pages (https) -> Render backend (https)
+    # GitHub Pages (https) calling Render (https) is a cross-site request.
     app.config["SESSION_COOKIE_SECURE"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "None"
 else:
-    # Localhost development settings
     app.config["SESSION_COOKIE_SECURE"] = False
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
-# Database configuration from environment variables with safe localhost defaults
-app.config["MYSQL_HOST"] = os.environ.get("MYSQL_HOST", "localhost")
-app.config["MYSQL_USER"] = os.environ.get("MYSQL_USER", "root")
-app.config["MYSQL_PASSWORD"] = os.environ.get("MYSQL_PASSWORD")
-app.config["MYSQL_DB"] = os.environ.get("MYSQL_DB", os.environ.get("MYSQL_DATABASE", "officeiq_db"))
-app.config["MYSQL_PORT"] = int(os.environ.get("MYSQL_PORT", 3306))
-
-# TiDB Cloud & MySQL SSL/TLS configuration
-# TiDB Cloud enforces TLS encryption for cloud database connections.
-ca_bundle = os.environ.get("MYSQL_SSL_CA")
-if not ca_bundle:
-    try:
-        import certifi
-        ca_bundle = certifi.where()
-    except ImportError:
-        for candidate in (
-            "/etc/ssl/certs/ca-certificates.crt",  # Debian / Ubuntu / Render
-            "/etc/pki/tls/certs/ca-bundle.crt",      # RedHat / CentOS
-            "/etc/ssl/ca-bundle.pem",                # Alpine
-        ):
-            if os.path.exists(candidate):
-                ca_bundle = candidate
-                break
-
-use_ssl_env = os.environ.get("MYSQL_USE_SSL")
-if use_ssl_env is None:
-    # Automatically enable SSL when connecting to a remote host (such as TiDB Cloud)
-    enable_ssl = app.config["MYSQL_HOST"] not in ("localhost", "127.0.0.1")
-else:
-    enable_ssl = use_ssl_env.lower() in ("true", "1", "yes")
-
-if enable_ssl:
-    ssl_dict = {}
-    if ca_bundle and os.path.exists(ca_bundle):
-        ssl_dict["ca"] = ca_bundle
-    app.config["MYSQL_CUSTOM_OPTIONS"] = {"ssl": ssl_dict}
-else:
-    app.config["MYSQL_CUSTOM_OPTIONS"] = None
+apply_flask_mysql(app)
 
 mysql = MySQL(app)
 bcrypt = Bcrypt(app)
 
-# Allowed CORS origins
+PUBLIC_ERROR = "Something went wrong. Please try again."
+
+# Allowed CORS origins. "null" is only for opening HTML files on this computer.
 allowed_origins = [
-    "null",
     "https://vs333679-ui.github.io",
     "http://127.0.0.1:5500", "http://localhost:5500",
     "http://127.0.0.1:5501", "http://localhost:5501",
@@ -78,8 +43,10 @@ allowed_origins = [
     "http://127.0.0.1:5000", "http://localhost:5000",
     "http://127.0.0.1:8000", "http://localhost:8000",
     "http://127.0.0.1:5173", "http://localhost:5173",
-    "http://127.0.0.1:8080", "http://localhost:8080"
+    "http://127.0.0.1:8080", "http://localhost:8080",
 ]
+if not IS_PRODUCTION:
+    allowed_origins.append("null")
 frontend_url = os.environ.get("FRONTEND_URL")
 if frontend_url and frontend_url not in allowed_origins:
     allowed_origins.append(frontend_url)
@@ -89,6 +56,35 @@ CORS(
     supports_credentials=True,
     origins=allowed_origins
 )
+
+
+def canonical_role(role):
+    return {
+        "admin": "Admin",
+        "manager": "Manager",
+        "employee": "Employee",
+    }.get(str(role or "").strip().lower())
+
+
+def current_role():
+    return canonical_role(session.get("role"))
+
+
+def require_user():
+    if "user_id" not in session:
+        return jsonify({"error": "Please login first"}), 401
+    return None
+
+
+def notification_visibility(role, user_id):
+    """SQL fragment so a person only reads alerts addressed to them."""
+    if role == "Admin":
+        clause = "(n.receiver_id = %s OR (n.receiver_role = 'Admin' AND n.receiver_id IS NULL))"
+    elif role == "Manager":
+        clause = "(n.receiver_id = %s OR (n.receiver_role = 'Manager' AND n.receiver_id IS NULL))"
+    else:
+        clause = "n.receiver_id = %s"
+    return clause, (user_id,)
 
 
 def ensure_tasks_table(cursor):
@@ -184,27 +180,27 @@ def log_notification(cursor, sender_id, receiver_id, receiver_role, task_id, tit
 
 @app.route("/")
 def home():
+    return """
+    <h1>AXENTRA Backend</h1>
+    <p>Flask is running.</p>
+    <p>Use /api/health to check the database.</p>
+    """
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    cursor = None
     try:
         cursor = mysql.connection.cursor()
-        cursor.execute("SELECT DATABASE()")
-        result = cursor.fetchone()
-        ensure_tasks_table(cursor)
-        ensure_notifications_table(cursor)
-        cursor.close()
-
-        return f"""
-        <h1>AXENTRA Backend</h1>
-        <p>Flask is running successfully!</p>
-        <p>Connected database: {result[0]}</p>
-        """
-    except Exception as error:
-        app.logger.exception("Database connection check failed")
-        return f"""
-        <h1>AXENTRA Backend</h1>
-        <p>Flask is running, but MySQL connection failed.</p>
-        <p>Error: {error}</p>
-        <p>Ensure MySQL is running on localhost:3306 with database 'officeiq_db'.</p>
-        """, 500
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+        return jsonify(status="ok", database="connected"), 200
+    except Exception:
+        app.logger.exception("Health check failed")
+        return jsonify(status="degraded", database="unavailable"), 503
+    finally:
+        if cursor:
+            cursor.close()
 
 
 @app.route("/api/login", methods=["POST"])
@@ -225,9 +221,9 @@ def login():
             (email,)
         )
         user = cursor.fetchone()
-    except Exception as error:
+    except Exception:
         app.logger.exception("Login database query failed")
-        return jsonify(message=f"Database error: {error}"), 500
+        return jsonify(message=PUBLIC_ERROR), 500
     finally:
         if cursor:
             cursor.close()
@@ -235,19 +231,23 @@ def login():
     if not user or not bcrypt.check_password_hash(user[2], password):
         return jsonify(message="Invalid email or password."), 401
 
+    role = canonical_role(user[3])
+    if not role:
+        return jsonify(message="Your account has an invalid role."), 403
+
     session.clear()
     session["user_id"] = user[0]
-    session["role"] = user[3]
+    session["role"] = role
     session["name"] = user[4]
 
     return jsonify(
         message="Login successful.",
-        role=user[3],
+        role=role,
         user={
             "id": user[0],
             "name": user[4],
             "email": user[1],
-            "role": user[3]
+            "role": role
         }
     ), 200
 
@@ -260,8 +260,9 @@ def logout():
 
 @app.route("/api/me", methods=["GET"])
 def get_current_user():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
     cursor = None
     try:
@@ -274,16 +275,30 @@ def get_current_user():
         if not user:
             return jsonify({"error": "User not found"}), 404
 
+        department = "General"
+        try:
+            cursor.execute("SHOW COLUMNS FROM users LIKE 'department'")
+            if cursor.fetchone():
+                cursor.execute(
+                    "SELECT department FROM users WHERE id = %s",
+                    (session["user_id"],)
+                )
+                dept_row = cursor.fetchone()
+                if dept_row and dept_row[0]:
+                    department = dept_row[0]
+        except Exception:
+            app.logger.warning("Department lookup skipped")
+
         return jsonify({
             "id": user[0],
             "name": user[1],
             "email": user[2],
-            "role": user[3],
-            "department": "Technology"
+            "role": canonical_role(user[3]) or user[3],
+            "department": department
         })
-    except Exception as error:
+    except Exception:
         app.logger.exception("Error in /api/me")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -291,12 +306,13 @@ def get_current_user():
 
 @app.route("/api/my-team", methods=["GET"])
 def get_my_team():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
-    if not role or role.lower() not in ["manager", "admin"]:
+    if role not in ("Manager", "Admin"):
         return jsonify({"error": "Manager or Admin access required"}), 403
 
     cursor = None
@@ -360,18 +376,6 @@ def get_my_team():
                 )
                 employees = cursor.fetchall()
 
-            # Step 3: If still none (e.g. all employees created with other managers or admin), return all active employees
-            if not employees:
-                cursor.execute(
-                    """
-                    SELECT id, name, email, manager_id
-                    FROM users
-                    WHERE LOWER(TRIM(role)) = 'employee'
-                    ORDER BY name ASC
-                    """
-                )
-                employees = cursor.fetchall()
-
             result = [
                 {
                     "id": row[0],
@@ -402,10 +406,10 @@ def get_my_team():
                 for row in employees
             ]
 
-        return jsonify({"employees": result})
-    except Exception as error:
+        return jsonify({"employees": result, "team": result})
+    except Exception:
         app.logger.exception("Error in /api/my-team")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -413,10 +417,11 @@ def get_my_team():
 
 @app.route("/api/tasks", methods=["GET"])
 def get_tasks():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
 
     cursor = None
@@ -515,7 +520,7 @@ def get_tasks():
 
     except Exception as error:
         app.logger.exception("Error in GET /api/tasks")
-        return jsonify({"error": f"Could not load tasks: {error}"}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -523,10 +528,11 @@ def get_tasks():
 
 @app.route("/api/tasks", methods=["POST"])
 def create_task():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    if session.get("role") not in ["Manager", "Admin"]:
+    if current_role() not in ("Manager", "Admin"):
         return jsonify({"error": "Only managers can assign tasks"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -578,7 +584,7 @@ def create_task():
             return jsonify({"error": "Selected employee does not exist"}), 404
 
         # If employee has no assigned manager, associate with this manager
-        if has_mgr_col and emp[2] is None and session.get("role") == "Manager":
+        if has_mgr_col and emp[2] is None and current_role() == "Manager":
             cursor.execute("UPDATE users SET manager_id = %s WHERE id = %s", (session["user_id"], employee_id))
 
         # Insert new task into MySQL
@@ -625,7 +631,7 @@ def create_task():
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Task assignment failed")
-        return jsonify({"error": f"Could not save task: {error}"}), 500
+        return jsonify({"error": "Could not save task. Please try again."}), 500
 
     finally:
         if cursor:
@@ -634,10 +640,11 @@ def create_task():
 
 @app.route("/api/tasks/<int:task_id>/status", methods=["PUT"])
 def update_task_status(task_id):
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
     data = request.get_json(silent=True) or {}
     new_status = data.get("status")
@@ -749,7 +756,7 @@ def update_task_status(task_id):
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Updating task status failed")
-        return jsonify({"error": f"Could not update status: {error}"}), 500
+        return jsonify({"error": "Could not update status. Please try again."}), 500
 
     finally:
         if cursor:
@@ -758,13 +765,14 @@ def update_task_status(task_id):
 
 @app.route("/api/tasks/<int:task_id>", methods=["PUT"])
 def edit_task(task_id):
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
 
-    if role not in ["Manager", "Admin"]:
+    if role not in ("Manager", "Admin"):
         return jsonify({"error": "Only managers or admins can edit tasks"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -823,7 +831,7 @@ def edit_task(task_id):
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Task edit failed")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -831,10 +839,11 @@ def edit_task(task_id):
 
 @app.route("/api/notifications", methods=["GET"])
 def get_notifications():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
 
     cursor = None
@@ -842,45 +851,19 @@ def get_notifications():
         cursor = mysql.connection.cursor()
         ensure_notifications_table(cursor)
 
-        if role == "Admin":
-            cursor.execute(
-                """
-                SELECT n.id, n.title, n.message, n.type, n.is_read, n.created_at, n.task_id,
-                       u.name AS sender_name, u.role AS sender_role
-                FROM notifications n
-                JOIN users u ON n.sender_id = u.id
-                WHERE n.receiver_id = %s OR n.receiver_role = 'Admin' OR n.receiver_id IS NULL
-                ORDER BY n.created_at DESC, n.id DESC
-                LIMIT 50
-                """,
-                (user_id,)
-            )
-        elif role == "Manager":
-            cursor.execute(
-                """
-                SELECT n.id, n.title, n.message, n.type, n.is_read, n.created_at, n.task_id,
-                       u.name AS sender_name, u.role AS sender_role
-                FROM notifications n
-                JOIN users u ON n.sender_id = u.id
-                WHERE n.receiver_id = %s OR (n.receiver_role = 'Manager' AND n.receiver_id IS NULL)
-                ORDER BY n.created_at DESC, n.id DESC
-                LIMIT 50
-                """,
-                (user_id,)
-            )
-        else:
-            cursor.execute(
-                """
-                SELECT n.id, n.title, n.message, n.type, n.is_read, n.created_at, n.task_id,
-                       u.name AS sender_name, u.role AS sender_role
-                FROM notifications n
-                JOIN users u ON n.sender_id = u.id
-                WHERE n.receiver_id = %s
-                ORDER BY n.created_at DESC, n.id DESC
-                LIMIT 50
-                """,
-                (user_id,)
-            )
+        clause, params = notification_visibility(role, user_id)
+        cursor.execute(
+            f"""
+            SELECT n.id, n.title, n.message, n.type, n.is_read, n.created_at, n.task_id,
+                   u.name AS sender_name, u.role AS sender_role
+            FROM notifications n
+            JOIN users u ON n.sender_id = u.id
+            WHERE {clause}
+            ORDER BY n.created_at DESC, n.id DESC
+            LIMIT 50
+            """,
+            params
+        )
 
         rows = cursor.fetchall()
         notifs = []
@@ -908,7 +891,7 @@ def get_notifications():
         }), 200
     except Exception as error:
         app.logger.exception("Error in GET /api/notifications")
-        return jsonify({"error": str(error), "unread_count": 0, "notifications": []}), 500
+        return jsonify({"error": PUBLIC_ERROR, "unread_count": 0, "notifications": []}), 500
     finally:
         if cursor:
             cursor.close()
@@ -916,19 +899,29 @@ def get_notifications():
 
 @app.route("/api/notifications/<int:notif_id>/read", methods=["PUT"])
 def mark_notification_read(notif_id):
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
+
+    role = current_role()
+    user_id = session.get("user_id")
 
     cursor = None
     try:
         cursor = mysql.connection.cursor()
         ensure_notifications_table(cursor)
-        cursor.execute("UPDATE notifications SET is_read = 1 WHERE id = %s", (notif_id,))
+        clause, params = notification_visibility(role, user_id)
+        cursor.execute(
+            f"UPDATE notifications n SET n.is_read = 1 WHERE n.id = %s AND {clause}",
+            (notif_id, *params)
+        )
         mysql.connection.commit()
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Notification not found"}), 404
         return jsonify({"message": "Notification marked as read"}), 200
-    except Exception as error:
+    except Exception:
         app.logger.exception("Error marking notification read")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -936,25 +929,27 @@ def mark_notification_read(notif_id):
 
 @app.route("/api/notifications/read-all", methods=["PUT"])
 def mark_all_notifications_read():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    role = current_role()
     user_id = session.get("user_id")
 
     cursor = None
     try:
         cursor = mysql.connection.cursor()
         ensure_notifications_table(cursor)
-        if role == "Admin":
-            cursor.execute("UPDATE notifications SET is_read = 1 WHERE receiver_id = %s OR receiver_role = 'Admin'", (user_id,))
-        else:
-            cursor.execute("UPDATE notifications SET is_read = 1 WHERE receiver_id = %s", (user_id,))
+        clause, params = notification_visibility(role, user_id)
+        cursor.execute(
+            f"UPDATE notifications n SET n.is_read = 1 WHERE {clause}",
+            params
+        )
         mysql.connection.commit()
         return jsonify({"message": "All notifications marked as read"}), 200
-    except Exception as error:
+    except Exception:
         app.logger.exception("Error marking all notifications read")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -962,11 +957,12 @@ def mark_all_notifications_read():
 
 @app.route("/api/notifications/send-to-admin", methods=["POST"])
 def send_notification_to_admin():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
-    if role not in ["Manager", "Employee"]:
+    role = current_role()
+    if role not in ("Manager", "Employee"):
         return jsonify({"error": "Only Managers and Employees can send notifications to Admin"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -994,7 +990,7 @@ def send_notification_to_admin():
         return jsonify({"message": "Notification successfully delivered to Admin"}), 200
     except Exception as error:
         app.logger.exception("Failed to send notification to Admin")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -1002,10 +998,11 @@ def send_notification_to_admin():
 
 @app.route("/api/admin/users", methods=["GET"])
 def get_all_users():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    if session.get("role") != "Admin":
+    if current_role() != "Admin":
         return jsonify({"error": "Admin access required"}), 403
 
     cursor = None
@@ -1013,7 +1010,7 @@ def get_all_users():
         cursor = mysql.connection.cursor()
         cursor.execute("SHOW COLUMNS FROM users LIKE 'department'")
         has_dept = bool(cursor.fetchone())
-        dept_expr = "department" if has_dept else "'General' AS department"
+        dept_expr = "u.department" if has_dept else "'General' AS department"
 
         cursor.execute(
             f"""
@@ -1038,9 +1035,9 @@ def get_all_users():
             for r in rows
         ]
         return jsonify({"users": users}), 200
-    except Exception as error:
+    except Exception:
         app.logger.exception("Error in /api/admin/users")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -1048,10 +1045,11 @@ def get_all_users():
 
 @app.route("/api/admin/users", methods=["POST"])
 def create_user_by_admin():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    if session.get("role") != "Admin":
+    if current_role() != "Admin":
         return jsonify({"error": "Admin access required"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -1064,6 +1062,9 @@ def create_user_by_admin():
 
     if not name or not email or not password:
         return jsonify({"error": "Name, email, and password are required"}), 400
+
+    if len(password) < 6:
+        return jsonify({"error": "Password must be at least 6 characters long"}), 400
 
     if role not in ["Admin", "Manager", "Employee"]:
         return jsonify({"error": "Invalid role. Must be Admin, Manager, or Employee"}), 400
@@ -1116,7 +1117,7 @@ def create_user_by_admin():
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Admin create user failed")
-        return jsonify({"error": f"Failed to create user. Email may already exist: {error}"}), 400
+        return jsonify({"error": "Could not create user. That email may already exist."}), 400
     finally:
         if cursor:
             cursor.close()
@@ -1125,10 +1126,13 @@ def create_user_by_admin():
 @app.route("/api/admin/stats", methods=["GET"])
 @app.route("/api/analytics", methods=["GET"])
 def get_analytics_stats():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
-    role = session.get("role")
+    if current_role() not in ("Admin", "Manager"):
+        return jsonify({"error": "Admin or Manager access required"}), 403
+
     cursor = None
     try:
         cursor = mysql.connection.cursor()
@@ -1221,12 +1225,11 @@ def get_analytics_stats():
                     "employee_count": emp_count
                 })
 
-        if not department_stats:
-            department_stats = [
-                {"department": "Development", "employee_count": max(1, total_employees // 2)},
-                {"department": "Marketing", "employee_count": max(1, total_employees // 3)},
-                {"department": "Technology", "employee_count": 1}
-            ]
+        if not department_stats and total_employees:
+            department_stats = [{
+                "department": "All staff",
+                "employee_count": total_employees
+            }]
 
         # 4. Recent activity log
         recent_activities = []
@@ -1266,7 +1269,7 @@ def get_analytics_stats():
 
     except Exception as error:
         app.logger.exception("Error in /api/analytics")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -1274,8 +1277,12 @@ def get_analytics_stats():
 
 @app.route("/api/predictions", methods=["GET"])
 def get_predictions():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
+
+    if current_role() not in ("Admin", "Manager"):
+        return jsonify({"error": "Admin or Manager access required"}), 403
 
     cursor = None
     try:
@@ -1324,7 +1331,7 @@ def get_predictions():
 
     except Exception as error:
         app.logger.exception("Error in /api/predictions")
-        return jsonify({"error": str(error)}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()
@@ -1332,8 +1339,9 @@ def get_predictions():
 
 @app.route("/api/settings/profile", methods=["PUT"])
 def update_profile():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
     user_id = session["user_id"]
     data = request.get_json(silent=True) or {}
@@ -1368,7 +1376,7 @@ def update_profile():
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Profile update failed")
-        return jsonify({"error": f"Update failed: {error}"}), 400
+        return jsonify({"error": "Could not update profile. That email may already be in use."}), 400
     finally:
         if cursor:
             cursor.close()
@@ -1376,8 +1384,9 @@ def update_profile():
 
 @app.route("/api/settings/password", methods=["PUT"])
 def update_password():
-    if "user_id" not in session:
-        return jsonify({"error": "Please login first"}), 401
+    denied = require_user()
+    if denied:
+        return denied
 
     user_id = session["user_id"]
     data = request.get_json(silent=True) or {}
@@ -1407,7 +1416,7 @@ def update_password():
         if mysql.connection:
             mysql.connection.rollback()
         app.logger.exception("Password update failed")
-        return jsonify({"error": f"Password update failed: {error}"}), 500
+        return jsonify({"error": PUBLIC_ERROR}), 500
     finally:
         if cursor:
             cursor.close()

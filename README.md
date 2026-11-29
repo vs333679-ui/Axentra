@@ -187,7 +187,7 @@ Open `backend/app.py` and verify your local MySQL configuration:
 app.config["MYSQL_HOST"] = "127.0.0.1"
 app.config["MYSQL_USER"] = "root"
 app.config["MYSQL_PASSWORD"] = "your_mysql_password"  # Update with your root password
-app.config["MYSQL_DB"] = "officeiq_db"
+app.config["MYSQL_DB"] = "axentra"
 app.config["MYSQL_PORT"] = 3306
 ```
 
@@ -212,10 +212,10 @@ Open `login.html` or `index.html` in your web browser.
 
 | Role | Name | Email | Password |
 | :--- | :--- | :--- | :--- |
-| **Admin** | Vaishali Singh | `vaishali@example.com` | `admin123` |
-| **Manager** | Divyansh Singh | `divyansh@example.com` | `manager123` |
-| **Employee** | Rahul Sharma | `rahul@example.com` | `employee123` |
-| **Employee** | Priya Verma | `priya@example.com` | `employee123` |
+| **Admin** | Vaishali Singh | `admin@axentra.com` / `vaishali@example.com` | `admin123` |
+| **Manager** | Divyansh Singh | `manager@axentra.com` / `divyansh@example.com` | `manager123` |
+| **Employee** | Rahul Sharma | `rahul@axentra.com` / `rahul@example.com` | `employee123` |
+| **Employee** | Priya Verma | `priya@axentra.com` / `priya@example.com` | `employee123` |
 
 *(All passwords can be securely modified via `settings.html` or custom accounts can be added through the Admin interface).*
 
@@ -285,6 +285,41 @@ Ran 6 tests in 2.504s
 
 OK (100% Passing)
 ```
+
+---
+
+## 11. Production Cloud Deployment (GitHub Pages + Render + TiDB Cloud)
+
+### Architecture
+- **Frontend:** GitHub Pages (`https://vs333679-ui.github.io/Axentra/`)
+- **Backend API:** Render Web Service (`https://axentra-backend.onrender.com`)
+- **Database:** TiDB Cloud Serverless (MySQL 8.0 compatible with TLS/SSL)
+
+### Centralized API Configuration (`api-config.js`)
+Frontend API requests automatically route based on environment:
+- **Localhost / Local file:** routes to `http://127.0.0.1:5000`
+- **GitHub Pages:** routes to `DEFAULT_PROD_API_URL` (configured in `api-config.js`)
+- **Dynamic override:** set in browser console: `localStorage.setItem("AXENTRA_API_URL", "https://your-service.onrender.com")`
+
+### Render Web Service Deployment:
+1. Log in to [Render Dashboard](https://dashboard.render.com).
+2. Click **New +** -> **Web Service** -> Connect `vs333679-ui/Axentra`.
+3. Configure settings:
+   - **Environment:** `Python 3`
+   - **Build Command:** `pip install -r backend/requirements.txt`
+   - **Start Command:** `gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
+   - **Plan:** Free
+4. Add Environment Variables:
+   - `ENVIRONMENT` = `production`
+   - `OFFICEIQ_SECRET_KEY` = *(click Generate or enter 32+ character random key)*
+   - `FRONTEND_URL` = `https://vs333679-ui.github.io`
+   - `MYSQL_HOST` = *(Your TiDB Cloud host, e.g. gateway01.ap-southeast-1.prod.aws.tidbcloud.com)*
+   - `MYSQL_PORT` = `4000`
+   - `MYSQL_USER` = *(Your TiDB Cloud username, e.g. xxx.root)*
+   - `MYSQL_PASSWORD` = *(Your TiDB Cloud password)*
+   - `MYSQL_DB` = `axentra`
+   - `MYSQL_USE_SSL` = `true`
+5. Click **Deploy Web Service**.
 
 ---
 
