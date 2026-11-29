@@ -1431,4 +1431,9 @@ def update_password():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     debug = not IS_PRODUCTION
+    print("=" * 60)
+    print("  AXENTRA Backend Server Starting...")
+    print(f"  Local API: http://127.0.0.1:{port}")
+    print(f"  Health Check: http://127.0.0.1:{port}/api/health")
+    print("=" * 60)
     app.run(host="0.0.0.0", port=port, debug=debug)
